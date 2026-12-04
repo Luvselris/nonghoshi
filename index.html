@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <!-- ปิดการตรวจจับเบอร์โทรของ iOS Safari เพื่อไม่ให้ตัวเลขกลายเป็นสีน้ำเงิน -->
   <meta name="format-detection" content="telephone=no, date=no, email=no, address=no">
   <title id="pageTitle">nonghoshi ♡</title>
 
@@ -27,7 +26,7 @@
       --agent-border: #fde68a;
       --admin-badge-bg: #eff6ff;
       --admin-badge-color: #2563eb;
-      --text-pastel-dark: #2b2729; /* สีดำพาสเทล */
+      --text-pastel-dark: #2b2729;
       --text-muted: #6e6468;
       --glow-soft: 0 10px 28px rgba(244, 114, 182, 0.25);
       --card-bg: rgba(255, 255, 255, 0.95);
@@ -42,9 +41,8 @@
       user-select: none;
     }
 
-    /* บังคับสีดำพาสเทลและยกเลิกขีดเส้นใต้สีน้ำเงินของ iOS Safari ทุกจุด */
     a, a:visited, a:hover, a:active,
-    a[href^="tel"], 
+    a[href^="tel"],
     .art-text-box,
     .art-text-box *,
     .copy-pill-btn,
@@ -70,6 +68,59 @@
       max-width: 440px;
       position: relative;
       z-index: 2;
+    }
+
+    /* แจ้งเตือน Live Notification บนหน้าจอ */
+    .live-toast-stack {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 420px;
+      z-index: 99999999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .live-toast-item {
+      background: rgba(255, 255, 255, 0.97);
+      border: 1.5px solid var(--c-main);
+      border-radius: 20px;
+      padding: 11px 15px;
+      box-shadow: 0 8px 24px rgba(244, 114, 182, 0.32);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: toastSlideIn 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
+      pointer-events: auto;
+    }
+
+    .live-toast-item.stock-alert {
+      border-color: #a855f7;
+      background: linear-gradient(135deg, #ffffff, #faf5ff);
+    }
+
+    .toast-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--c-main);
+      flex-shrink: 0;
+      box-shadow: 0 0 8px var(--c-main);
+    }
+
+    .live-toast-item.stock-alert .toast-dot {
+      background: #a855f7;
+      box-shadow: 0 0 8px #a855f7;
+    }
+
+    @keyframes toastSlideIn {
+      from { opacity: 0; transform: translateY(-16px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     /* กล่องแถบด้านบน */
@@ -152,6 +203,7 @@
       flex-direction: column;
       padding: 24px 18px;
       border-right: 2px solid var(--c-border);
+      overflow-y: auto;
     }
     .side-drawer.open { left: 0; }
 
@@ -169,7 +221,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
       border-bottom: 1.5px dashed var(--c-border);
       padding-bottom: 12px;
     }
@@ -186,7 +238,7 @@
       border: 1.5px solid var(--c-border);
       border-radius: 18px;
       padding: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       text-align: center;
     }
     .role-badge {
@@ -210,7 +262,7 @@
     .drawer-nav-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
       flex: 1;
     }
     .drawer-nav-btn {
@@ -218,9 +270,9 @@
       background: #ffffff;
       border: 1.5px solid var(--c-border);
       border-radius: 16px;
-      padding: 12px 14px;
+      padding: 11px 14px;
       text-align: left;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 600;
       color: var(--text-pastel-dark);
       cursor: pointer;
@@ -236,7 +288,7 @@
       border-color: transparent;
     }
 
-    /* รูปลอย mjiy0o.png */
+    /* รูปลอย */
     .floating-layer {
       position: fixed;
       inset: 0;
@@ -320,6 +372,38 @@
       padding: 0 10px;
     }
 
+    /* ปุ่มรูปภาพ 4 ช่อง ขนาด 2:1 แถวละ 2 รูปในหน้า home */
+    .home-banners-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .home-banner-tile {
+      display: block;
+      width: 100%;
+      aspect-ratio: 2 / 1;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1.5px solid var(--c-border);
+      background: #ffffff;
+      box-shadow: 0 4px 12px rgba(244, 114, 182, 0.18);
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .home-banner-tile:active {
+      transform: scale(0.96);
+    }
+
+    .home-banner-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
     .line-oa-btn {
       display: flex;
       align-items: center;
@@ -333,7 +417,7 @@
       border-radius: 20px;
       font-size: 14px;
       font-weight: 700;
-      margin-top: 16px;
+      margin-top: 14px;
       box-shadow: 0 6px 18px rgba(244, 114, 182, 0.32);
       border: 1.5px solid rgba(255, 255, 255, 0.8);
       transition: transform 0.2s;
@@ -371,7 +455,7 @@
       padding: 10px 6px 12px;
     }
 
-    /* Modal เลือกแพ็กเกจแอพ */
+    /* Modal */
     .app-modal {
       position: fixed;
       inset: 0;
@@ -464,7 +548,7 @@
     }
     .slip-uploader-box:active { background: var(--c-soft); }
 
-    /* หน้า 4: ประวัติสั่งซื้อ */
+    /* หน้า 4 & 5: ประวัติสั่งซื้อ & ประวัติแจ้งเคลม */
     .order-history-card {
       background: #ffffff;
       border: 1.5px solid var(--c-border);
@@ -476,6 +560,7 @@
     .order-header-row {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       font-size: 14px;
       font-weight: 700;
       margin-bottom: 4px;
@@ -499,8 +584,13 @@
       user-select: text;
       font-family: inherit;
     }
+    .order-action-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
     .order-copy-code-btn {
-      width: 100%;
+      flex: 1;
       background: #ffffff;
       border: 1.5px solid var(--c-border);
       border-radius: 14px;
@@ -509,11 +599,33 @@
       font-weight: 700;
       color: var(--c-main) !important;
       -webkit-text-fill-color: var(--c-main) !important;
-      margin-top: 8px;
       cursor: pointer;
       box-shadow: 0 2px 6px rgba(244, 114, 182, 0.2);
     }
-    .order-copy-code-btn:active { transform: scale(0.98); }
+    .order-claim-btn {
+      flex: 1;
+      background: #fffbeb;
+      border: 1.5px solid #fde68a;
+      border-radius: 14px;
+      padding: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #d97706 !important;
+      -webkit-text-fill-color: #d97706 !important;
+      cursor: pointer;
+    }
+    .order-copy-code-btn:active, .order-claim-btn:active { transform: scale(0.98); }
+
+    .claim-status-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 12px;
+    }
+    .status-pending { background: #fef3c7; color: #d97706; border: 1px solid #fde68a; }
+    .status-resolved { background: #dcfce7; color: #16a34a; border: 1px solid #bbf7d0; }
+    .status-rejected { background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; }
 
     /* ปุ่มหลัก */
     .btn-main {
@@ -559,10 +671,13 @@
 </head>
 <body>
 
-  <!-- เพลงประกอบพื้นหลัง (ขี้แย - SAUCE BKK) -->
+  <!-- แจ้งเตือนบนหน้าจอแบบเรียลไทม์ -->
+  <div class="live-toast-stack" id="liveToastStack"></div>
+
+  <!-- เพลงประกอบพื้นหลัง -->
   <audio id="bgMusic" loop preload="auto" src="https://file.garden/asG8Gt-rqWIpi3II/%E0%B8%82%E0%B8%B5%E0%B9%89%E0%B9%81%E0%B8%87%20-%20SAUCE%20BKK%20(%E0%B9%80%E0%B8%99%E0%B8%B7%E0%B9%89%E0%B8%AD%E0%B9%80%E0%B8%9E%E0%B8%A5%E0%B8%87).mp3"></audio>
 
-  <!-- รูปลอย mjiy0o.png -->
+  <!-- รูปลอย -->
   <div class="floating-layer" id="floatContainer"></div>
 
   <!-- แถบเมนูด้านข้าง (Drawer) -->
@@ -586,6 +701,7 @@
       <button type="button" class="drawer-nav-btn" id="drawer-btn-apps" onclick="switchNavTab('apps')">apppremium ♡</button>
       <button type="button" class="drawer-nav-btn" id="drawer-btn-topup" onclick="switchNavTab('topup')">payment ♡</button>
       <button type="button" class="drawer-nav-btn" id="drawer-btn-history" onclick="switchNavTab('history')">ประวัติการสั่งซื้อ ♡</button>
+      <button type="button" class="drawer-nav-btn" id="drawer-btn-claims" onclick="switchNavTab('claims')">ประวัติการแจ้งเคลม ♡</button>
       <button type="button" class="drawer-nav-btn" id="drawerAuthBtn" onclick="openLoginModal()">เข้าสู่ระบบ ♡</button>
       <button type="button" class="drawer-nav-btn" id="drawerRegisterBtn" onclick="openRegisterModal()" style="background:#fff9fb; border-color:var(--c-main); color:var(--c-main);">สมัครสมาชิกใหม่ ♡</button>
     </div>
@@ -602,12 +718,13 @@
         <button type="button" class="nav-pill-btn" id="nav-btn-apps" onclick="switchNavTab('apps')">apppremium</button>
         <button type="button" class="nav-pill-btn" id="nav-btn-topup" onclick="switchNavTab('topup')">payment ♡</button>
         <button type="button" class="nav-pill-btn" id="nav-btn-history" onclick="switchNavTab('history')">ประวัติการสั่งซื้อ</button>
+        <button type="button" class="nav-pill-btn" id="nav-btn-claims" onclick="switchNavTab('claims')">ประวัติแจ้งเคลม</button>
       </div>
 
       <button type="button" class="music-trigger-btn" onclick="toggleMusic()">🎵</button>
     </div>
 
-    <!-- 1. แท็บ home (โปรไฟล์ร้าน) -->
+    <!-- 1. แท็บ home (โปรไฟล์ร้าน + ปุ่มรูป 4 ช่อง ขนาด 2:1 แถวละ 2 รูป) -->
     <div class="tab-view active" id="tab-profile">
       <div class="glass-card">
         <div class="banner-wrap">
@@ -620,6 +737,30 @@
         <div class="shop-bio-box" id="shopBioText">
 กดเว็บได้ตลอด 24 ชั่วโมง สมัครแล้วทักแจ้งยูสและช่องทางการขายนะคับ แอพมีปัญหาทักในไลน์only
         </div>
+
+        <!-- รูปภาพ 4 ช่อง ขนาด 2:1 แถวละ 2 รูป -->
+        <div class="home-banners-grid">
+          <!-- รูปที่ 1: ประวัติการแจ้งเคลม (เด้งไปหน้าประวัติการแจ้งเคลมในเว็บ) -->
+          <div class="home-banner-tile" onclick="switchNavTab('claims')" title="ประวัติการแจ้งเคลม">
+            <img id="homeTile1Img" src="https://file.garden/asG8Gt-rqWIpi3II/%E0%B9%84%E0%B8%A1%E0%B9%88%E0%B8%A1%E0%B8%B5%E0%B8%8A%E0%B8%B7%E0%B9%88%E0%B8%AD%2058_20261204134018.png" alt="ประวัติการแจ้งเคลม">
+          </div>
+
+          <!-- รูปที่ 2: วิธีแก้ปัญหาเบื้องต้น -->
+          <a class="home-banner-tile" id="homeTile2Link" href="https://drive.google.com/drive/folders/1Eb7JR-Ri5Y-qnZk10ntfqi2v97Cvv-Uy" target="_blank" rel="noopener" title="วิธีแก้ปัญหาเบื้องต้น">
+            <img id="homeTile2Img" src="https://file.garden/asG8Gt-rqWIpi3II/%E0%B9%84%E0%B8%A1%E0%B9%88%E0%B8%A1%E0%B8%B5%E0%B8%8A%E0%B8%B7%E0%B9%88%E0%B8%AD%2059_20261204134451.png" alt="วิธีแก้ปัญหาเบื้องต้น">
+          </a>
+
+          <!-- รูปที่ 3: วิธีแก้ปัญหาเข้าสู่ระบบแอปต่างๆ -->
+          <a class="home-banner-tile" id="homeTile3Link" href="https://drive.google.com/drive/folders/11BCQzo2IdlxoKNgK2_-HwJmdwCSqCVdV" target="_blank" rel="noopener" title="วิธีแก้ปัญหาเข้าสู่ระบบแอปต่างๆ">
+            <img id="homeTile3Img" src="https://file.garden/asG8Gt-rqWIpi3II/%E0%B9%84%E0%B8%A1%E0%B9%88%E0%B8%A1%E0%B8%B5%E0%B8%8A%E0%B8%B7%E0%B9%88%E0%B8%AD%2060_20261204134829.png" alt="วิธีแก้ปัญหาเข้าสู่ระบบแอปต่างๆ">
+          </a>
+
+          <!-- รูปที่ 4: กลุ่มตัวแทน -->
+          <a class="home-banner-tile" id="homeTile4Link" href="https://linkbio.co/agennonghoshi1234" target="_blank" rel="noopener" title="กลุ่มตัวแทน">
+            <img id="homeTile4Img" src="https://file.garden/asG8Gt-rqWIpi3II/%E0%B9%84%E0%B8%A1%E0%B9%88%E0%B8%A1%E0%B8%B5%E0%B8%8A%E0%B8%B7%E0%B9%88%E0%B8%AD%2061_20261204135244.png" alt="กลุ่มตัวแทน">
+          </a>
+        </div>
+
         <a href="https://line.me/ti/p/BxmZSASbBs" target="_blank" class="line-oa-btn" id="lineOaLink">
           แจ้งปัญหาตรงนี้ ♡
         </a>
@@ -643,18 +784,19 @@
           payment ♡
         </h2>
 
-        <!-- ช่องใส่ฟอร์มเลขบัญชี (สีดำพาสเทล ไร้เส้นใต้) -->
-        <div class="art-text-box">.𓈒∶ ศิริลักษณ์  ཾ คงเพชรศักดิ์
+        <!-- ฟอร์มเลขบัญชี (ปรับเปลี่ยนได้จากหลังบ้าน) -->
+        <div class="art-text-box" id="bankArtBox">.𓈒∶ ศิริลักษณ์  ཾ คงเพชรศักดิ์
        ttb𓈒     9219471142
 ༷</div>
 
-        <!-- กล่องคัดลอกบัญชีและวอลเล็ต (สีดำพาสเทล) -->
-        <div class="copy-pill-btn" onclick="copyText('9219471142', 'คัดลอกเลขบัญชี ttb แล้ว ♡')">
-          <span style="font-weight:600;">ttb : 9219471142</span>
+        <!-- กล่องคัดลอกบัญชี -->
+        <div class="copy-pill-btn" id="copyBankBtn" onclick="copyCurrentBank()">
+          <span style="font-weight:600;" id="bankDisplayLabel">ttb : 9219471142</span>
           <span style="color:var(--c-main) !important; -webkit-text-fill-color:var(--c-main) !important; font-size:12px;">คัดลอก ♡</span>
         </div>
-        <!-- ช่องใส่ฟอร์มโน้ตสลิป -->
-        <div class="art-text-box" style="margin-top:12px;">┄ 𓂂♡ เค้ารบกวนตัวแทน𓈒 ִֺֺ🪽𓈒 
+
+        <!-- ฟอร์มโน้ตสลิป -->
+        <div class="art-text-box" style="margin-top:12px;" id="noteArtBox">┄ 𓂂♡ เค้ารบกวนตัวแทน𓈒 ִֺֺ🪽𓈒 
      ׅ  𓈒ׅโน๊ตสลิปให้เค้าทีนะคะ𓂂ֺֺ
              ﹝ 𓈒ׅตัวแทนโฮชิ𓈒﹞
  ⢿ 𓈒 เพื่อป้องกันการโดนแอบอ้าง
@@ -662,12 +804,12 @@
     𓈒ִ♡ พร้อมโน๊ตสลิปนะคะ 𓈒 👀</div>
 
         <!-- กล่องคัดลอกคำโน้ตสลิป -->
-        <div class="copy-pill-btn" onclick="copyText('ตัวแทนโฮชิ', 'คัดลอกคำโน้ตสลิปแล้ว ♡')">
-          <span style="font-weight:600;">ตัวแทนโฮชิ</span>
+        <div class="copy-pill-btn" onclick="copyCurrentNote()">
+          <span style="font-weight:600;" id="noteDisplayLabel">ตัวแทนโฮชิ</span>
           <span style="color:var(--c-main) !important; -webkit-text-fill-color:var(--c-main) !important; font-size:12px;">คัดลอก ♡</span>
         </div>
 
-        <!-- กล่องเติมเงินผ่านซองของขวัญ TrueMoney Wallet อัตโนมัติ -->
+        <!-- กล่องเติมเงินผ่านซองของขวัญ TrueMoney Wallet -->
         <div class="voucher-box-card">
           <div style="font-size:14px; font-weight:700; color:var(--c-main); text-align:center; margin-bottom:4px;">
             🧧 เติมเงินด้วยซองของขวัญ TrueMoney (อัตโนมัติ) ♡
@@ -681,7 +823,7 @@
           </button>
         </div>
 
-        <!-- แนบสลิปโอนเงิน (ตรวจยอดเงินอัตโนมัติผ่าน EasySlip) -->
+        <!-- แนบสลิปโอนเงิน -->
         <div class="slip-uploader-box" id="slipBox" onclick="document.getElementById('slipFileInput').click()">
           <div style="font-size:24px; color:var(--c-main);">♡</div>
           <div id="slipBoxTitle" style="font-weight:700; color:var(--c-main); margin-top:4px;">แนบสลิปโอนเงิน (ตรวจยอดเงินอัตโนมัติ) ♡</div>
@@ -699,6 +841,26 @@
         </h2>
         <div id="orderHistoryList">
           <p style="text-align:center; color:var(--text-muted); font-size:13px; padding:20px;">กรุณาเข้าสู่ระบบก่อนสั่งซื้อนะคะ ♡</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. แท็บประวัติการแจ้งเคลม -->
+    <div class="tab-view" id="tab-claims">
+      <div class="glass-card">
+        <h2 style="font-size:16px; font-weight:700; color:var(--c-main); text-align:center; margin-bottom:6px;">
+          ประวัติการแจ้งเคลมของคุณ ♡
+        </h2>
+        <p style="font-size:12px; color:var(--text-muted); text-align:center; margin-bottom:14px;">
+          กดปุ่ม "แจ้งเคลม" จากรายการสั่งซื้อ หรือกรอกแจ้งเคลมด้านล่างได้เลยค่ะ
+        </p>
+
+        <button type="button" class="btn-main" style="margin-bottom:14px; margin-top:0;" onclick="openClaimModal(null)">
+          + ส่งคำร้องแจ้งเคลมใหม่ ♡
+        </button>
+
+        <div id="claimHistoryList">
+          <p style="text-align:center; color:var(--text-muted); font-size:13px; padding:20px;">กรุณาเข้าสู่ระบบเพื่อดูประวัติการแจ้งเคลมนะคะ ♡</p>
         </div>
       </div>
     </div>
@@ -768,8 +930,21 @@
     </div>
   </div>
 
+  <!-- Modal ส่งคำร้องแจ้งเคลมภายในเว็บ -->
+  <div class="app-modal" id="claimSubmitModal">
+    <div class="app-modal-content">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="font-size:17px; font-weight:700; color:var(--c-main);">แจ้งเคลมสินค้า ♡</h3>
+        <button type="button" class="drawer-close" onclick="closeClaimModal()">✕</button>
+      </div>
+      <input type="text" id="claimProductInput" class="input-field" placeholder="ชื่อแอปและแพ็กเกจที่ซื้อ (เช่น Netflix 30 day เคลม)">
+      <textarea id="claimOldCodeInput" class="input-field" style="min-height:80px; resize:vertical;" placeholder="วางเมล/รหัสเดิมที่มีปัญหา"></textarea>
+      <textarea id="claimReasonInput" class="input-field" style="min-height:74px; resize:vertical;" placeholder="อธิบายปัญหาที่พบ (เช่น โดนเปลี่ยนรหัส / เข้าไม่ได้)"></textarea>
+      <button type="button" class="btn-main" id="submitClaimBtn" onclick="submitCustomerClaim()">ส่งเรื่องแจ้งเคลม ♡</button>
+    </div>
+  </div>
+
   <script>
-    // เชื่อมต่อ Firebase โปรเจกต์ butterbear-d2afd
     const firebaseConfig = {
       apiKey: "AIzaSyCkcPDpXEX4Hopb8d7qJu1UypTKXEC0rqw",
       authDomain: "butterbear-d2afd.firebaseapp.com",
@@ -786,30 +961,70 @@
     const DB_SITE = "nonghoshi_site";
     const DB_APPS = "nonghoshi_apps";
     const DB_ORDERS = "nonghoshi_orders";
+    const DB_CLAIMS = "nonghoshi_claims";
     const DB_USERS = "nonghoshi_users";
     const DB_SLIPS = "nonghoshi_slips";
     const DB_VOUCHERS = "nonghoshi_vouchers";
 
-    // API Key จาก EasySlip
     const EASYSLIP_API_KEY = "70f138e5-bdb9-4f8c-954f-976c5dd30eff";
-    // เบอร์ TrueMoney Wallet ปลายทางที่รับซองของร้าน
-    const SHOP_WALLET_PHONE = "0640923501";
+    let SHOP_WALLET_PHONE = "0640923501";
+    let currentBankAccount = "9219471142";
+    let currentBankName = "ttb";
+    let currentSlipNote = "ตัวแทนโฮชิ";
 
     let currentUser = null;
     let userData = { balance: 0, role: "user" };
     let appsDataList = [];
+    let cachedOrdersList = [];
     let activeAppModalData = null;
     let selectedPlanIndex = -1;
     let userUnsub = null;
     let orderUnsub = null;
+    let claimUnsub = null;
+
+    // ฟังก์ชันสร้าง Toast แจ้งเตือนบนจอ
+    function showLiveToast(title, detail, type = "order") {
+      const stack = document.getElementById("liveToastStack");
+      if (!stack) return;
+      const item = document.createElement("div");
+      item.className = "live-toast-item" + (type === "stock" ? " stock-alert" : "");
+      item.innerHTML = `
+        <span class="toast-dot"></span>
+        <div style="flex:1; min-width:0;">
+          <div style="font-size:12.5px; font-weight:700; color:var(--text-pastel-dark);">${escapeHTML(title)}</div>
+          <div style="font-size:11.5px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHTML(detail)}</div>
+        </div>
+      `;
+      stack.appendChild(item);
+      setTimeout(() => {
+        item.style.opacity = "0";
+        item.style.transform = "translateY(-10px)";
+        item.style.transition = "all 0.3s ease";
+        setTimeout(() => item.remove(), 320);
+      }, 4500);
+    }
+
+    function escapeHTML(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function maskUsername(name) {
+      const s = String(name || "ลูกค้า");
+      if (s.length <= 2) return s[0] + "***";
+      return s.slice(0, 2) + "***" + s.slice(-1);
+    }
 
     // ระบบเพลง
-    const music = document.getElementById('bgMusic');
+    const music = document.getElementById("bgMusic");
     function toggleMusic() {
       if (music.paused) music.play().catch(() => {});
       else music.pause();
     }
-    ['touchstart', 'click'].forEach(evt => {
+    ["touchstart", "click"].forEach(evt => {
       document.addEventListener(evt, () => {
         if (music.paused) music.play().catch(() => {});
       }, { once: true });
@@ -817,59 +1032,62 @@
 
     // เมนูสามขีด
     function toggleDrawer(open) {
-      document.getElementById('sideDrawer').classList.toggle('open', open);
-      document.getElementById('drawerOverlay').classList.toggle('open', open);
+      document.getElementById("sideDrawer").classList.toggle("open", open);
+      document.getElementById("drawerOverlay").classList.toggle("open", open);
     }
 
     function switchNavTab(tabName) {
-      document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
-      document.querySelectorAll('.nav-pill-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.drawer-nav-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll(".tab-view").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".nav-pill-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".drawer-nav-btn").forEach(b => b.classList.remove("active"));
       
       const targetView = document.getElementById(`tab-${tabName}`);
       const targetPill = document.getElementById(`nav-btn-${tabName}`);
       const targetDrawer = document.getElementById(`drawer-btn-${tabName}`);
 
-      if (targetView) targetView.classList.add('active');
-      if (targetPill) targetPill.classList.add('active');
-      if (targetDrawer) targetDrawer.classList.add('active');
+      if (targetView) targetView.classList.add("active");
+      if (targetPill) targetPill.classList.add("active");
+      if (targetDrawer) targetDrawer.classList.add("active");
 
-      if (tabName === 'history' && currentUser) {
+      if (tabName === "history" && currentUser) {
         loadOrderHistory(currentUser.username);
+      }
+      if (tabName === "claims" && currentUser) {
+        loadClaimHistory(currentUser.username);
       }
 
       toggleDrawer(false);
     }
 
-    function openLoginModal() { document.getElementById('loginModal').classList.add('open'); toggleDrawer(false); }
-    function closeLoginModal() { document.getElementById('loginModal').classList.remove('open'); }
+    function openLoginModal() { document.getElementById("loginModal").classList.add("open"); toggleDrawer(false); }
+    function closeLoginModal() { document.getElementById("loginModal").classList.remove("open"); }
 
-    function openRegisterModal() { document.getElementById('registerModal').classList.add('open'); toggleDrawer(false); }
-    function closeRegisterModal() { document.getElementById('registerModal').classList.remove('open'); }
+    function openRegisterModal() { document.getElementById("registerModal").classList.add("open"); toggleDrawer(false); }
+    function closeRegisterModal() { document.getElementById("registerModal").classList.remove("open"); }
 
-    function openForgotModal() { closeLoginModal(); document.getElementById('forgotModal').classList.add('open'); }
-    function closeForgotModal() { document.getElementById('forgotModal').classList.remove('open'); }
+    function openForgotModal() { closeLoginModal(); document.getElementById("forgotModal").classList.add("open"); }
+    function closeForgotModal() { document.getElementById("forgotModal").classList.remove("open"); }
 
     function switchToRegister() { closeLoginModal(); openRegisterModal(); }
     function switchToLogin() { closeRegisterModal(); openLoginModal(); }
 
     // สมัครสมาชิก
     async function handleUserRegister() {
-      const username = document.getElementById('regUsername').value.trim();
-      const email = document.getElementById('regEmail').value.trim().toLowerCase();
-      const pass = document.getElementById('regPassword').value.trim();
+      const username = document.getElementById("regUsername").value.trim();
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const pass = document.getElementById("regPassword").value.trim();
 
-      if (!username || !email || !pass) return alert('กรุณากรอกข้อมูลให้ครบทุกช่องนะคะ ♡');
-      if (username.length < 3) return alert('ชื่อผู้ใช้ต้องมีความยาวอย่างน้อย 3 ตัวอักษรค่ะ ♡');
-      if (pass.length < 4) return alert('รหัสผ่านต้องมีอย่างน้อย 4 ตัวอักษรค่ะ ♡');
-      if (!email.includes('@')) return alert('กรุณากรอกรูปแบบอีเมลให้ถูกต้องนะคะ ♡');
+      if (!username || !email || !pass) return alert("กรุณากรอกข้อมูลให้ครบทุกช่องนะคะ ♡");
+      if (username.length < 3) return alert("ชื่อผู้ใช้ต้องมีความยาวอย่างน้อย 3 ตัวอักษรค่ะ ♡");
+      if (pass.length < 4) return alert("รหัสผ่านต้องมีอย่างน้อย 4 ตัวอักษรค่ะ ♡");
+      if (!email.includes("@")) return alert("กรุณากรอกรูปแบบอีเมลให้ถูกต้องนะคะ ♡");
 
       const userDocRef = db.collection(DB_USERS).doc(username);
 
       try {
         const docSnap = await userDocRef.get();
         if (docSnap.exists) {
-          return alert('ชื่อผู้ใช้นี้มีคนใช้แล้ว กรุณาตั้งชื่ออื่นนะคะ ♡');
+          return alert("ชื่อผู้ใช้นี้มีคนใช้แล้ว กรุณาตั้งชื่ออื่นนะคะ ♡");
         }
 
         await userDocRef.set({
@@ -882,583 +1100,652 @@
         });
 
         const userObj = { username: username, email: email, docId: username };
-        localStorage.setItem('nonghoshi_active_user', JSON.stringify(userObj));
+        localStorage.setItem("nonghoshi_active_user", JSON.stringify(userObj));
         onUserLoggedIn(userObj);
 
-        alert('สมัครสมาชิกสำเร็จเรียบร้อยแล้วค่ะ! ยินดีต้อนรับนะคะ ♡');
+        alert("สมัครสมาชิกสำเร็จเรียบร้อยแล้วค่ะ! ยินดีต้อนรับ ♡");
         closeRegisterModal();
       } catch (err) {
-        alert('เกิดข้อผิดพลาดในการสมัคร: ' + err.message);
+        alert("เกิดข้อผิดพลาดในการสมัครสมาชิก: " + err.message);
       }
     }
 
     // เข้าสู่ระบบ
     async function handleUserLogin() {
-      const username = document.getElementById('loginUsername').value.trim();
-      const pass = document.getElementById('loginPassword').value.trim();
+      const username = document.getElementById("loginUsername").value.trim();
+      const pass = document.getElementById("loginPassword").value.trim();
 
-      if (!username || !pass) return alert('กรุณากรอกชื่อผู้ใช้และรหัสผ่านนะคะ ♡');
+      if (!username || !pass) return alert("กรุณากรอกชื่อผู้ใช้และรหัสผ่านให้ครบนะคะ ♡");
 
       try {
         const docSnap = await db.collection(DB_USERS).doc(username).get();
         if (!docSnap.exists) {
-          return alert('ไม่พบชื่อผู้ใช้นี้ในระบบ กรุณาสมัครสมาชิกก่อนนะคะ ♡');
+          return alert("ไม่พบชื่อผู้ใช้นี้ในระบบ กรุณาสมัครสมาชิกก่อนนะคะ ♡");
         }
 
         const data = docSnap.data();
         if (data.password !== pass) {
-          return alert('รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้งค่ะ ♡');
+          return alert("รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้งนะคะ ♡");
         }
 
-        const userObj = { username: username, email: data.email, docId: username };
-        localStorage.setItem('nonghoshi_active_user', JSON.stringify(userObj));
+        const userObj = { username: data.username, email: data.email || "", docId: data.username };
+        localStorage.setItem("nonghoshi_active_user", JSON.stringify(userObj));
         onUserLoggedIn(userObj);
 
-        alert(`ยินดีต้อนรับคุณ ${username} เข้าสู่ระบบสำเร็จแล้วค่ะ ♡`);
+        alert(`ยินดีต้อนรับคุณ ${data.username} ค่ะ ♡`);
         closeLoginModal();
       } catch (err) {
-        alert('เข้าสู่ระบบไม่สำเร็จ: ' + err.message);
+        alert("เข้าสู่ระบบไม่สำเร็จ: " + err.message);
       }
     }
 
-    // รีเซ็ตรหัสผ่านตรงผ่าน Firestore
+    // รีเซ็ตรหัสผ่าน
     async function handleDirectResetPassword() {
-      const username = document.getElementById('forgotUsername').value.trim();
-      const email = document.getElementById('forgotEmail').value.trim().toLowerCase();
-      const newPass = document.getElementById('forgotNewPass').value.trim();
+      const username = document.getElementById("forgotUsername").value.trim();
+      const email = document.getElementById("forgotEmail").value.trim().toLowerCase();
+      const newPass = document.getElementById("forgotNewPass").value.trim();
 
-      if (!username || !email || !newPass) return alert('กรุณากรอกข้อมูลให้ครบถ้วนทุกช่องนะคะ ♡');
-      if (newPass.length < 4) return alert('รหัสผ่านใหม่ต้องมีความยาวอย่างน้อย 4 ตัวอักษรค่ะ ♡');
+      if (!username || !email || !newPass) return alert("กรุณากรอกข้อมูลให้ครบทุกช่องนะคะ ♡");
+      if (newPass.length < 4) return alert("รหัสผ่านใหม่ต้องมีอย่างน้อย 4 ตัวอักษรค่ะ ♡");
 
       try {
-        const userDocRef = db.collection(DB_USERS).doc(username);
-        const docSnap = await userDocRef.get();
+        const docRef = db.collection(DB_USERS).doc(username);
+        const snap = await docRef.get();
+        if (!snap.exists) return alert("ไม่พบชื่อผู้ใช้นี้ในระบบค่ะ ♡");
 
-        if (!docSnap.exists) return alert('ไม่พบชื่อผู้ใช้นี้ในระบบค่ะ ♡');
-
-        const data = docSnap.data();
-        if (data.email.toLowerCase() !== email) {
-          return alert('อีเมลไม่ตรงกับที่ลงทะเบียนไว้กับชื่อผู้ใช้นี้ค่ะ ♡');
+        const data = snap.data();
+        if ((data.email || "").toLowerCase() !== email) {
+          return alert("อีเมลไม่ตรงกับข้อมูลที่ลงทะเบียนไว้ค่ะ ♡");
         }
 
-        await userDocRef.update({ password: newPass });
-        alert('เปลี่ยนรหัสผ่านใหม่เรียบร้อยแล้วค่ะ! กรุณาเข้าสู่ระบบด้วยรหัสผ่านใหม่ได้ทันที ♡');
+        await docRef.update({ password: newPass });
+        alert("เปลี่ยนรหัสผ่านใหม่เรียบร้อยแล้ว สามารถเข้าสู่ระบบได้เลยค่ะ ♡");
         closeForgotModal();
         openLoginModal();
       } catch (err) {
-        alert('เกิดข้อผิดพลาด: ' + err.message);
+        alert("เกิดข้อผิดพลาด: " + err.message);
       }
     }
 
-    function checkStoredUser() {
-      const savedUserStr = localStorage.getItem('nonghoshi_active_user');
-      if (savedUserStr) {
-        try {
-          const userObj = JSON.parse(savedUserStr);
-          onUserLoggedIn(userObj);
-        } catch (e) {
-          onUserLoggedOut();
-        }
-      } else {
-        onUserLoggedOut();
-      }
-    }
+    function onUserLoggedIn(userObj) {
+      currentUser = userObj;
+      document.getElementById("drawerUserUsername").textContent = userObj.username;
+      document.getElementById("drawerUserEmail").textContent = userObj.email || "";
 
-    function onUserLoggedIn(user) {
-      currentUser = user;
-      document.getElementById('drawerUserUsername').textContent = user.username;
-      document.getElementById('drawerUserEmail').textContent = user.email || '';
-      
-      const authBtn = document.getElementById('drawerAuthBtn');
-      authBtn.textContent = 'ออกจากระบบ ♡';
-      authBtn.onclick = logoutUser;
-      document.getElementById('drawerRegisterBtn').style.display = 'none';
+      const authBtn = document.getElementById("drawerAuthBtn");
+      authBtn.textContent = "ออกจากระบบ ♡";
+      authBtn.onclick = handleUserLogout;
+      document.getElementById("drawerRegisterBtn").style.display = "none";
 
       if (userUnsub) userUnsub();
-      userUnsub = db.collection(DB_USERS).doc(user.docId).onSnapshot(doc => {
+      userUnsub = db.collection(DB_USERS).doc(userObj.username).onSnapshot(doc => {
         if (doc.exists) {
           userData = doc.data();
-          document.getElementById('drawerUserBalance').textContent = `฿${(userData.balance || 0).toFixed(2)}`;
+          const bal = Number(userData.balance || 0);
+          document.getElementById("drawerUserBalance").textContent = `฿${bal.toFixed(2)}`;
 
-          const roleBadgeEl = document.getElementById('drawerUserRole');
-          if (userData.role === 'admin' || user.username === 'nongshi') {
-            roleBadgeEl.innerHTML = `<span class="role-badge role-admin">แอดมิน (Admin เจ้าของร้าน) ♡</span>`;
-          } else if (userData.role === 'agent') {
-            roleBadgeEl.innerHTML = `<span class="role-badge role-agent">ตัวแทนจำหน่าย (ราคาส่ง) ♡</span>`;
+          const roleBox = document.getElementById("drawerUserRole");
+          if (userData.role === "admin") {
+            roleBox.innerHTML = '<span class="role-badge role-admin">Admin ♡</span>';
+          } else if (userData.role === "agent") {
+            roleBox.innerHTML = '<span class="role-badge role-agent">ตัวแทนจำหน่าย (ราคาส่ง) ♡</span>';
           } else {
-            roleBadgeEl.innerHTML = `<span class="role-badge role-user">สมาชิกทั่วไป ♡</span>`;
+            roleBox.innerHTML = '<span class="role-badge role-user">สมาชิกทั่วไป ♡</span>';
           }
-          renderAppsGrid();
         }
       });
-      loadOrderHistory(user.username);
+
+      loadOrderHistory(userObj.username);
+      loadClaimHistory(userObj.username);
     }
 
-    function onUserLoggedOut() {
+    function handleUserLogout() {
+      localStorage.removeItem("nonghoshi_active_user");
       currentUser = null;
       userData = { balance: 0, role: "user" };
       if (userUnsub) userUnsub();
       if (orderUnsub) orderUnsub();
-      document.getElementById('drawerUserUsername').textContent = 'ยังไม่ได้เข้าสู่ระบบ';
-      document.getElementById('drawerUserRole').innerHTML = '';
-      document.getElementById('drawerUserEmail').textContent = '';
-      document.getElementById('drawerUserBalance').textContent = '฿0.00';
-      
-      const authBtn = document.getElementById('drawerAuthBtn');
-      authBtn.textContent = 'เข้าสู่ระบบ ♡';
+      if (claimUnsub) claimUnsub();
+
+      document.getElementById("drawerUserUsername").textContent = "ยังไม่ได้เข้าสู่ระบบ";
+      document.getElementById("drawerUserRole").innerHTML = "";
+      document.getElementById("drawerUserEmail").textContent = "";
+      document.getElementById("drawerUserBalance").textContent = "฿0.00";
+
+      const authBtn = document.getElementById("drawerAuthBtn");
+      authBtn.textContent = "เข้าสู่ระบบ ♡";
       authBtn.onclick = openLoginModal;
-      document.getElementById('drawerRegisterBtn').style.display = 'flex';
-      
-      document.getElementById('orderHistoryList').innerHTML = '<p style="text-align:center; color:var(--text-muted); font-size:13px; padding:20px;">กรุณาเข้าสู่ระบบก่อนสั่งซื้อนะคะ ♡</p>';
-      renderAppsGrid();
-    }
+      document.getElementById("drawerRegisterBtn").style.display = "flex";
 
-    function logoutUser() {
-      localStorage.removeItem('nonghoshi_active_user');
-      onUserLoggedOut();
+      document.getElementById("orderHistoryList").innerHTML =
+        '<p style="text-align:center; color:var(--text-muted); font-size:13px; padding:20px;">กรุณาเข้าสู่ระบบก่อนสั่งซื้อนะคะ ♡</p>';
+      document.getElementById("claimHistoryList").innerHTML =
+        '<p style="text-align:center; color:var(--text-muted); font-size:13px; padding:20px;">กรุณาเข้าสู่ระบบเพื่อดูประวัติการแจ้งเคลมนะคะ ♡</p>';
       toggleDrawer(false);
-      alert('ออกจากระบบเรียบร้อยแล้วค่ะ ♡');
     }
 
-    checkStoredUser();
-
-    // ดึงข้อมูลร้าน
+    // โหลดการตั้งค่าร้าน + บัญชีโอนเงิน + ลิงก์ปุ่ม 4 ช่อง
     db.collection(DB_SITE).doc("config").onSnapshot(doc => {
-      if (doc.exists) {
-        const d = doc.data();
-        if (d.shopName) document.getElementById('shopNameText').textContent = d.shopName;
-        if (d.shopBio) document.getElementById('shopBioText').textContent = d.shopBio;
-        if (d.bannerImg) document.getElementById('bannerImg').src = d.bannerImg;
-        if (d.profileImg) document.getElementById('profileImg').src = d.profileImg;
-        if (d.lineOaUrl) document.getElementById('lineOaLink').href = d.lineOaUrl;
-        if (d.musicUrl && music.src !== d.musicUrl) music.src = d.musicUrl;
+      if (!doc.exists) return;
+      const d = doc.data();
+      if (d.shopName) {
+        document.getElementById("shopNameText").textContent = d.shopName;
+        document.getElementById("pageTitle").textContent = d.shopName;
       }
+      if (d.shopBio) document.getElementById("shopBioText").textContent = d.shopBio;
+      if (d.bannerImg) document.getElementById("bannerImg").src = d.bannerImg;
+      if (d.profileImg) document.getElementById("profileImg").src = d.profileImg;
+      if (d.lineOaUrl) document.getElementById("lineOaLink").href = d.lineOaUrl;
+      if (d.musicUrl && music.src !== d.musicUrl) {
+        music.src = d.musicUrl;
+      }
+
+      // ข้อมูลบัญชีโอนเงินจากหลังบ้าน
+      if (d.bankName) currentBankName = d.bankName;
+      if (d.bankAccount) currentBankAccount = d.bankAccount;
+      if (d.slipNote) currentSlipNote = d.slipNote;
+      if (d.walletPhone) SHOP_WALLET_PHONE = d.walletPhone;
+
+      if (d.bankArtText) {
+        document.getElementById("bankArtBox").textContent = d.bankArtText;
+      } else if (d.bankAccountHolder || d.bankAccount || d.bankName) {
+        const holder = d.bankAccountHolder || "ศิริลักษณ์ คงเพชรศักดิ์";
+        document.getElementById("bankArtBox").textContent = `.𓈒∶ ${holder}\n       ${currentBankName}𓈒     ${currentBankAccount}\n༷`;
+      }
+      document.getElementById("bankDisplayLabel").textContent = `${currentBankName} : ${currentBankAccount}`;
+
+      if (d.noteArtText) document.getElementById("noteArtBox").textContent = d.noteArtText;
+      document.getElementById("noteDisplayLabel").textContent = currentSlipNote;
+
+      // ปรับรูปและลิงก์ปุ่ม 4 ช่องหน้า home หากตั้งค่าไว้ในหลังบ้าน
+      if (d.tile1Img) document.getElementById("homeTile1Img").src = d.tile1Img;
+      if (d.tile2Img) document.getElementById("homeTile2Img").src = d.tile2Img;
+      if (d.tile2Link) document.getElementById("homeTile2Link").href = d.tile2Link;
+      if (d.tile3Img) document.getElementById("homeTile3Img").src = d.tile3Img;
+      if (d.tile3Link) document.getElementById("homeTile3Link").href = d.tile3Link;
+      if (d.tile4Img) document.getElementById("homeTile4Img").src = d.tile4Img;
+      if (d.tile4Link) document.getElementById("homeTile4Link").href = d.tile4Link;
     });
 
-    // ดึงแอพพรีเมี่ยมทั้งหมด
-    db.collection(DB_APPS).orderBy("order", "asc").onSnapshot(snap => {
-      appsDataList = [];
-      snap.forEach(doc => {
-        appsDataList.push({ id: doc.id, ...doc.data() });
+    function copyText(text, msg) {
+      navigator.clipboard.writeText(text).then(() => {
+        showLiveToast("คัดลอกสำเร็จ ♡", msg || text);
+      }).catch(() => {
+        alert(msg || "คัดลอกแล้ว: " + text);
       });
-      renderAppsGrid();
-    });
+    }
 
-    function renderAppsGrid() {
-      const grid = document.getElementById('appsGrid');
-      grid.innerHTML = '';
-      appsDataList.forEach(item => {
-        const card = document.createElement('div');
-        card.className = 'app-box-card';
-        card.onclick = () => openAppModal(item);
+    function copyCurrentBank() {
+      copyText(currentBankAccount, `คัดลอกเลขบัญชี ${currentBankName} (${currentBankAccount}) แล้ว ♡`);
+    }
+
+    function copyCurrentNote() {
+      copyText(currentSlipNote, `คัดลอกคำโน้ตสลิป "${currentSlipNote}" แล้ว ♡`);
+    }
+
+    // โหลดรายการแอพ & แจ้งเตือนเมื่อแอดมินอัปของลงเว็บ
+    let isInitialAppsLoad = true;
+    db.collection(DB_APPS).orderBy("order", "asc").onSnapshot(snap => {
+      const grid = document.getElementById("appsGrid");
+      grid.innerHTML = "";
+      appsDataList = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+      if (!isInitialAppsLoad && snap.docChanges().length > 0) {
+        const changes = snap.docChanges().filter(c => c.type === "added" || c.type === "modified");
+        if (changes.length > 0) {
+          const sampleName = changes[0].doc.data().name || "สินค้าพรีเมี่ยม";
+          showLiveToast(
+            "อัปเดตสต็อกสินค้าใหม่แล้ว ♡",
+            `เติมของลงเว็บ: ${sampleName} พร้อมกดสั่งซื้อแล้วนะคะ!`,
+            "stock"
+          );
+        }
+      }
+      isInitialAppsLoad = false;
+
+      appsDataList.forEach((app, idx) => {
+        const card = document.createElement("div");
+        card.className = "app-box-card";
+        card.onclick = () => openAppModal(idx);
         card.innerHTML = `
-          <img src="${item.thumb || 'https://files.catbox.moe/kszmeo.jpeg'}" class="app-box-thumb" alt="${item.name}">
-          <div class="app-box-name">${item.name}</div>
+          <img class="app-box-thumb" src="${escapeHTML(app.thumb)}" alt="${escapeHTML(app.name)}">
+          <div class="app-box-name">${escapeHTML(app.name)}</div>
         `;
         grid.appendChild(card);
       });
-    }
+    });
 
-    function openAppModal(app) {
-      activeAppModalData = app;
+    // แจ้งเตือนบนจอเวลามีคนกดซื้อสินค้าในเว็บแบบเรียลไทม์
+    let isInitialOrdersFeed = true;
+    db.collection(DB_ORDERS).orderBy("createdAt", "desc").limit(1).onSnapshot(snap => {
+      if (isInitialOrdersFeed) {
+        isInitialOrdersFeed = false;
+        return;
+      }
+      snap.docChanges().forEach(change => {
+        if (change.type === "added") {
+          const o = change.doc.data();
+          const masked = maskUsername(o.username);
+          showLiveToast(
+            "มีลูกค้ากดสั่งซื้อสำเร็จ ♡",
+            `คุณ ${masked} เพิ่งสั่งซื้อ ${o.appName} (${o.planName})`,
+            "order"
+          );
+        }
+      });
+    });
+
+    function openAppModal(idx) {
+      activeAppModalData = appsDataList[idx];
       selectedPlanIndex = -1;
-      document.getElementById('modalAppName').textContent = app.name;
-      document.getElementById('modalAppDesc').textContent = app.desc || '';
-      
-      const list = document.getElementById('modalPlansList');
-      list.innerHTML = '';
+      if (!activeAppModalData) return;
 
-      const isPrivilege = (userData && (userData.role === 'agent' || userData.role === 'admin'));
+      document.getElementById("modalAppName").textContent = activeAppModalData.name;
+      document.getElementById("modalAppDesc").textContent = activeAppModalData.desc || "";
 
-      (app.plans || []).forEach((p, idx) => {
-        const finalPrice = isPrivilege && p.agentPrice ? p.agentPrice : p.price;
-        const priceLabel = isPrivilege && p.agentPrice ? `฿${finalPrice} <span style="font-size:10.5px; color:var(--agent-gold); font-weight:700;">[ราคาส่งตัวแทน ♡]</span>` : `฿${finalPrice}`;
+      const listEl = document.getElementById("modalPlansList");
+      listEl.innerHTML = "";
 
-        const div = document.createElement('div');
-        div.className = 'plan-option-card';
-        div.id = `plan-card-${idx}`;
-        div.onclick = () => {
-          selectedPlanIndex = idx;
-          document.querySelectorAll('.plan-option-card').forEach(c => c.classList.remove('selected'));
-          div.classList.add('selected');
+      const isAgentOrAdmin = (userData.role === "agent" || userData.role === "admin");
+
+      (activeAppModalData.plans || []).forEach((plan, pIdx) => {
+        const stockCount = (plan.stock || []).length;
+        const effectivePrice = (isAgentOrAdmin && plan.agentPrice > 0) ? plan.agentPrice : plan.price;
+
+        const row = document.createElement("div");
+        row.className = "plan-option-card";
+        row.onclick = () => {
+          document.querySelectorAll(".plan-option-card").forEach(el => el.classList.remove("selected"));
+          row.classList.add("selected");
+          selectedPlanIndex = pIdx;
         };
-        div.innerHTML = `
+
+        row.innerHTML = `
           <div>
-            <div style="font-weight:700; font-size:13.5px;">${p.name}</div>
-            <div style="font-size:11.5px; color:var(--text-muted);">สต็อกพร้อมส่ง: ${(p.stock || []).length} ชิ้น ♡</div>
+            <div style="font-weight:700; font-size:13.5px;">${escapeHTML(plan.name)}</div>
+            <div style="font-size:11.5px; color:${stockCount > 0 ? '#16a34a' : '#ef4444'};">
+              ${stockCount > 0 ? `พร้อมส่ง ${stockCount} ชุด ♡` : "สินค้าหมดชั่วคราว"}
+            </div>
           </div>
-          <div style="font-weight:700; color:var(--c-main); font-size:14px; text-align:right;">${priceLabel}</div>
+          <div style="text-align:right;">
+            <div style="font-weight:700; color:var(--c-main); font-size:15px;">฿${effectivePrice}</div>
+            ${isAgentOrAdmin && plan.agentPrice > 0 ? `<div style="font-size:10px; color:var(--agent-gold);">ราคาส่งตัวแทน</div>` : ""}
+          </div>
         `;
-        list.appendChild(div);
+        listEl.appendChild(row);
       });
 
-      document.getElementById('appDetailModal').classList.add('open');
-    }
-    function closeAppModal() { document.getElementById('appDetailModal').classList.remove('open'); }
-
-    // ฟังก์ชันแปลงวันที่-เวลาเป็นฟอร์แมตภาษาไทย
-    function formatThaiDateTime(dateObj) {
-      if (!dateObj) return '';
-      const months = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
-      const d = dateObj.getDate();
-      const m = months[dateObj.getMonth()];
-      const y = dateObj.getFullYear() + 543;
-      const hh = String(dateObj.getHours()).padStart(2, '0');
-      const mm = String(dateObj.getMinutes()).padStart(2, '0');
-      const ss = String(dateObj.getSeconds()).padStart(2, '0');
-      return `${d} ${m} ${y} เวลา ${hh}:${mm}:${ss} น.`;
+      document.getElementById("appDetailModal").classList.add("open");
     }
 
-    // สั่งซื้อแอพ พร้อมบันทึกวันที่-เวลา
+    function closeAppModal() {
+      document.getElementById("appDetailModal").classList.remove("open");
+    }
+
     async function buySelectedPlan() {
       if (!currentUser) {
-        alert('กรุณาเข้าสู่ระบบก่อนสั่งซื้อนะคะ ♡');
-        openLoginModal();
-        return;
-      }
-      if (selectedPlanIndex < 0) return alert('กรุณาเลือกแพ็กเกจที่ต้องการสั่งซื้อค่ะ ♡');
-
-      const app = activeAppModalData;
-      const plan = app.plans[selectedPlanIndex];
-
-      const isPrivilege = (userData && (userData.role === 'agent' || userData.role === 'admin'));
-      const finalPrice = isPrivilege && plan.agentPrice ? plan.agentPrice : plan.price;
-
-      if ((userData.balance || 0) < finalPrice) {
-        alert(`ยอดเงินคงเหลือไม่พอค่ะ (ต้องการ ฿${finalPrice} ขาดอีก ฿${(finalPrice - (userData.balance || 0)).toFixed(2)})\nกรุณาไปที่แท็บ payment ♡ เพื่อเติมเงินก่อนนะคะ ♡`);
-        switchNavTab('topup');
         closeAppModal();
-        return;
+        return openLoginModal();
+      }
+      if (!activeAppModalData || selectedPlanIndex < 0) {
+        return alert("กรุณาเลือกแพ็กเกจก่อนกดสั่งซื้อนะคะ ♡");
       }
 
-      if (!plan.stock || plan.stock.length === 0) {
-        alert('ขออภัยค่ะ สินค้าแพ็กเกจนี้หมดสต็อกชั่วคราว ♡');
-        return;
-      }
-
-      const btn = document.getElementById('confirmBuyBtn');
+      const btn = document.getElementById("confirmBuyBtn");
       btn.disabled = true;
-      btn.textContent = 'กำลังทำรายการ...';
-
-      const appDocRef = db.collection(DB_APPS).doc(app.id);
-      const userDocRef = db.collection(DB_USERS).doc(currentUser.docId);
-
-      const nowDate = new Date();
-      const thaiDateTimeStr = formatThaiDateTime(nowDate);
+      btn.textContent = "กำลังทำรายการ...";
 
       try {
-        await db.runTransaction(async t => {
-          const appDoc = await t.get(appDocRef);
-          const uDoc = await t.get(userDocRef);
+        const appRef = db.collection(DB_APPS).doc(activeAppModalData.id);
+        const userRef = db.collection(DB_USERS).doc(currentUser.username);
 
-          const curPlans = appDoc.data().plans;
-          const targetPlan = curPlans[selectedPlanIndex];
-          const curBal = uDoc.data().balance || 0;
-          const userRole = uDoc.data().role || 'user';
+        await db.runTransaction(async (tx) => {
+          const appSnap = await tx.get(appRef);
+          const userSnap = await tx.get(userRef);
 
-          const actualPrice = ((userRole === 'agent' || userRole === 'admin') && targetPlan.agentPrice) ? targetPlan.agentPrice : targetPlan.price;
+          if (!appSnap.exists || !userSnap.exists) throw new Error("ไม่พบข้อมูลสินค้าหรือผู้ใช้");
 
-          if (curBal < actualPrice) throw new Error("ยอดเงินไม่เพียงพอ");
-          if (!targetPlan.stock || targetPlan.stock.length === 0) throw new Error("สินค้าหมดสต็อก");
+          const appDoc = appSnap.data();
+          const userDoc = userSnap.data();
+          const plans = [...(appDoc.plans || [])];
+          const plan = plans[selectedPlanIndex];
 
-          const deliveredCode = targetPlan.stock.shift();
+          if (!plan || !Array.isArray(plan.stock) || plan.stock.length === 0) {
+            throw new Error("ขออภัยค่ะ แพ็กเกจนี้เพิ่งหมดสต็อก");
+          }
 
-          t.update(userDocRef, { balance: curBal - actualPrice });
-          t.update(appDocRef, { plans: curPlans });
+          const isAgentOrAdmin = (userDoc.role === "agent" || userDoc.role === "admin");
+          const price = Number((isAgentOrAdmin && plan.agentPrice > 0) ? plan.agentPrice : plan.price);
+          const curBal = Number(userDoc.balance || 0);
 
-          const newOrderRef = db.collection(DB_ORDERS).doc();
-          t.set(newOrderRef, {
+          if (curBal < price) {
+            throw new Error(`ยอดเงินไม่เพียงพอค่ะ (ต้องการ ฿${price} แต่มี ฿${curBal.toFixed(2)})`);
+          }
+
+          const deliveredCode = plan.stock.shift();
+          tx.update(appRef, { plans });
+          tx.update(userRef, { balance: curBal - price });
+
+          const orderRef = db.collection(DB_ORDERS).doc();
+          tx.set(orderRef, {
             username: currentUser.username,
-            appName: app.name,
-            planName: targetPlan.name,
-            price: actualPrice,
-            isAgentPrice: ((userRole === 'agent' || userRole === 'admin') && targetPlan.agentPrice),
+            appName: appDoc.name,
+            planName: plan.name,
+            price: price,
             code: deliveredCode,
-            purchasedAtText: thaiDateTimeStr,
             createdAt: firebase.firestore.FieldValue.serverTimestamp()
           });
         });
 
-        alert(`สั่งซื้อสำเร็จแล้วค่ะ ♡\nสามารถดูแบบฟอร์มรหัสได้ทันทีที่แท็บ 'ประวัติการสั่งซื้อ'`);
         closeAppModal();
-        switchNavTab('history');
+        alert("สั่งซื้อสำเร็จแล้วค่ะ! สามารถดูรหัสได้ที่หน้าประวัติการสั่งซื้อนะคะ ♡");
+        switchNavTab("history");
       } catch (err) {
-        alert("ทำรายการไม่สำเร็จ: " + err.message);
+        alert(err.message || "สั่งซื้อไม่สำเร็จค่ะ");
       } finally {
         btn.disabled = false;
-        btn.textContent = 'ยืนยันการสั่งซื้อ ♡';
+        btn.textContent = "ยืนยันการสั่งซื้อ ♡";
       }
     }
 
-    // ประวัติการสั่งซื้อ (แสดงวันที่และเวลาที่ซื้อ)
+    // โหลดประวัติสั่งซื้อ + ปุ่มกดแจ้งเคลมจากรายการซื้อทันที
     function loadOrderHistory(username) {
       if (orderUnsub) orderUnsub();
-      
-      const box = document.getElementById('orderHistoryList');
-      if (!username) {
-        box.innerHTML = '<p style="text-align:center; color:var(--text-muted); font-size:13px; padding:20px;">กรุณาเข้าสู่ระบบก่อนสั่งซื้อนะคะ ♡</p>';
-        return;
-      }
-
-      orderUnsub = db.collection(DB_ORDERS).where("username", "==", username).onSnapshot(snap => {
-        if (snap.empty) {
-          box.innerHTML = '<p style="text-align:center; color:var(--text-muted); font-size:13px; padding:20px;">ยังไม่มีประวัติการสั่งซื้อ อุดหนุนกันก่อนน้าา ♡</p>';
-          return;
-        }
-
-        const orders = [];
-        snap.forEach(doc => orders.push({ id: doc.id, ...doc.data() }));
-
-        orders.sort((a, b) => {
-          const tA = a.createdAt ? (a.createdAt.toMillis ? a.createdAt.toMillis() : a.createdAt.seconds * 1000) : 0;
-          const tB = b.createdAt ? (b.createdAt.toMillis ? b.createdAt.toMillis() : b.createdAt.seconds * 1000) : 0;
-          return tB - tA;
-        });
-
-        let html = '';
-        orders.forEach((d, idx) => {
-          const tag = d.isAgentPrice ? ' <span style="font-size:11px; color:var(--agent-gold);">[ราคาส่ง]</span>' : '';
-          
-          let dateDisplay = d.purchasedAtText;
-          if (!dateDisplay && d.createdAt) {
-            const rawTime = d.createdAt.toMillis ? d.createdAt.toMillis() : d.createdAt.seconds * 1000;
-            dateDisplay = formatThaiDateTime(new Date(rawTime));
+      orderUnsub = db.collection(DB_ORDERS)
+        .where("username", "==", username)
+        .onSnapshot(snap => {
+          const listEl = document.getElementById("orderHistoryList");
+          if (snap.empty) {
+            cachedOrdersList = [];
+            listEl.innerHTML = '<p style="text-align:center; color:var(--text-muted); font-size:13px; padding:20px;">ยังไม่มีประวัติการสั่งซื้อค่ะ ♡</p>';
+            return;
           }
 
-          html += `
-            <div class="order-history-card">
-              <div class="order-header-row">
-                <span style="color:var(--c-main);">${d.appName} (${d.planName})${tag}</span>
-                <span>฿${d.price}</span>
+          const orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          orders.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+          cachedOrdersList = orders;
+
+          listEl.innerHTML = orders.map((o, idx) => {
+            const dt = o.createdAt ? new Date(o.createdAt.seconds * 1000).toLocaleString("th-TH") : "เพิ่งสั่งซื้อ";
+            return `
+              <div class="order-history-card">
+                <div class="order-header-row">
+                  <span style="color:var(--c-main);">${escapeHTML(o.appName)} - ${escapeHTML(o.planName)}</span>
+                  <span>฿${Number(o.price || 0).toFixed(2)}</span>
+                </div>
+                <span class="order-time-tag">${dt}</span>
+                <div class="order-code-box" id="orderCode_${idx}">${escapeHTML(o.code)}</div>
+                <div class="order-action-row">
+                  <button type="button" class="order-copy-code-btn" onclick="copyOrderCode(${idx})">คัดลอกรหัส ♡</button>
+                  <button type="button" class="order-claim-btn" onclick="openClaimModal(${idx})">แจ้งเคลมสินค้านี้ ♡</button>
+                </div>
               </div>
-              ${dateDisplay ? `<span class="order-time-tag">🕒 วันที่สั่งซื้อ: ${dateDisplay}</span>` : ''}
-              <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px; font-weight:600;">ข้อมูลแบบฟอร์มเข้าใช้งานของลูกค้า ♡:</div>
-              <div class="order-code-box" id="order-box-${idx}">${escapeHtml(d.code)}</div>
-              <button type="button" class="order-copy-code-btn" onclick="copyFullOrderForm(${idx})">คัดลอกแบบฟอร์มทั้งหมด ♡</button>
-            </div>
-          `;
+            `;
+          }).join("");
         });
-        box.innerHTML = html;
-      }, err => {
-        console.error("Order load error:", err);
-      });
     }
 
-    function escapeHtml(text) {
-      if (!text) return '';
-      return text
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
+    function copyOrderCode(idx) {
+      const o = cachedOrdersList[idx];
+      if (o && o.code) copyText(o.code, "คัดลอกข้อมูลบัญชีแล้วค่ะ ♡");
     }
 
-    function copyFullOrderForm(idx) {
-      const el = document.getElementById(`order-box-${idx}`);
-      if (!el) return;
-      navigator.clipboard.writeText(el.innerText).then(() => {
-        alert('คัดลอกแบบฟอร์มทั้งหมดเรียบร้อยแล้วค่ะ ♡');
-      });
-    }
-
-    // ฟังก์ชันดึงรหัส Voucher Hash จาก URL ของซองของขวัญ
-    function extractVoucherCode(inputStr) {
-      if (!inputStr) return null;
-      const clean = inputStr.trim();
-      const match = clean.match(/[?&]v=([a-zA-Z0-9]+)/);
-      if (match && match[1]) return match[1];
-      if (/^[a-zA-Z0-9]{15,40}$/.test(clean)) return clean;
-      return null;
-    }
-
-    // ระบบรับซองของขวัญ TrueMoney Wallet อัตโนมัติ
-    async function handleRedeemVoucher() {
+    // เปิดหน้าต่างส่งแจ้งเคลม
+    function openClaimModal(orderIdx) {
       if (!currentUser) {
-        alert('กรุณาเข้าสู่ระบบก่อนเติมเงินด้วยซองนะคะ ♡');
-        openLoginModal();
-        return;
+        return openLoginModal();
+      }
+      if (orderIdx !== null && cachedOrdersList[orderIdx]) {
+        const o = cachedOrdersList[orderIdx];
+        document.getElementById("claimProductInput").value = `${o.appName} - ${o.planName}`;
+        document.getElementById("claimOldCodeInput").value = o.code || "";
+      } else {
+        document.getElementById("claimProductInput").value = "";
+        document.getElementById("claimOldCodeInput").value = "";
+      }
+      document.getElementById("claimReasonInput").value = "";
+      document.getElementById("claimSubmitModal").classList.add("open");
+    }
+
+    function closeClaimModal() {
+      document.getElementById("claimSubmitModal").classList.remove("open");
+    }
+
+    async function submitCustomerClaim() {
+      if (!currentUser) return openLoginModal();
+      const product = document.getElementById("claimProductInput").value.trim();
+      const oldCode = document.getElementById("claimOldCodeInput").value.trim();
+      const reason = document.getElementById("claimReasonInput").value.trim();
+
+      if (!product || !reason) {
+        return alert("กรุณากรอกชื่อสินค้าและปัญหาที่พบให้ครบนะคะ ♡");
       }
 
-      const voucherInput = document.getElementById('voucherInput');
-      const voucherRaw = voucherInput.value.trim();
-      if (!voucherRaw) {
-        return alert('กรุณาวางลิงก์ซองของขวัญก่อนกดรับนะคะ ♡');
-      }
-
-      const voucherCode = extractVoucherCode(voucherRaw);
-      if (!voucherCode) {
-        return alert('รูปแบบลิงก์ซองของขวัญไม่ถูกต้อง กรุณาคัดลอกลิงก์ซองจากทรูมันนี่วอลเล็ทมาให้ครบถ้วนนะคะ ♡');
-      }
-
-      // เช็คซองซ้ำใน Firestore
-      const voucherDoc = await db.collection(DB_VOUCHERS).doc(voucherCode).get();
-      if (voucherDoc.exists) {
-        return alert('ซองของขวัญนี้เคยใช้งานเติมเงินไปแล้วค่ะ ไม่สามารถใช้ซ้ำได้ ♡');
-      }
-
-      const btn = document.getElementById('btnRedeemVoucher');
-      const origText = btn.textContent;
+      const btn = document.getElementById("submitClaimBtn");
       btn.disabled = true;
-      btn.textContent = 'กำลังเปิดรับซองและตรวจยอดเงิน... ♡';
+      btn.textContent = "กำลังส่งคำร้อง...";
 
       try {
-        // ยิงตรวจสอบและรับซองผ่าน TrueMoney Gateway
-        const apiUrl = `https://tmn-angpao.pages.dev/api/${SHOP_WALLET_PHONE}/${voucherCode}`;
-        const resp = await fetch(apiUrl);
-        const resData = await resp.json();
+        await db.collection(DB_CLAIMS).add({
+          username: currentUser.username,
+          product: product,
+          oldCode: oldCode,
+          reason: reason,
+          status: "pending",
+          replacementCode: "",
+          adminNote: "",
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
 
-        // ตรวจสอบผลการรับซอง
-        if (resData.status && (resData.status.code === 'SUCCESS' || resData.status.code === 200 || resData.status.code === 'OK') || resData.data) {
-          const voucherInfo = resData.data || resData;
-          let amount = 0;
-
-          if (voucherInfo.my_ticket && voucherInfo.my_ticket.amount_baht) {
-            amount = parseFloat(voucherInfo.my_ticket.amount_baht);
-          } else if (voucherInfo.voucher && voucherInfo.voucher.amount_baht) {
-            amount = parseFloat(voucherInfo.voucher.amount_baht);
-          } else if (voucherInfo.amount) {
-            amount = parseFloat(voucherInfo.amount);
-          }
-
-          if (!amount || isNaN(amount) || amount <= 0) {
-            throw new Error('ไม่สามารถตรวจสอบจำนวนเงินในซองได้ กรุณาติดต่อแอดมินค่ะ ♡');
-          }
-
-          // เติมเงินเข้ากระเป๋าและบันทึกประวัติซองทันที
-          await db.runTransaction(async t => {
-            const uRef = db.collection(DB_USERS).doc(currentUser.docId);
-            const uDoc = await t.get(uRef);
-            const curBal = (uDoc.data() && uDoc.data().balance) || 0;
-
-            t.update(uRef, { balance: curBal + amount });
-            t.set(db.collection(DB_VOUCHERS).doc(voucherCode), {
-              username: currentUser.username,
-              voucherCode: voucherCode,
-              amount: amount,
-              redeemedAt: firebase.firestore.FieldValue.serverTimestamp()
-            });
-          });
-
-          voucherInput.value = '';
-          alert(`รับซองสำเร็จเรียบร้อยแล้วค่ะ!\nระบบเติมเงินจำนวน ฿${amount.toFixed(2)} เข้ากระเป๋าของคุณทันที ♡`);
-
-        } else {
-          const errMsg = (resData.status && resData.status.message) || resData.message || 'ซองของขวัญไม่ถูกต้อง ถูกเปิดไปแล้ว หรือหมดอายุค่ะ ♡';
-          alert(errMsg);
-        }
-
+        closeClaimModal();
+        alert("ส่งเรื่องแจ้งเคลมเรียบร้อยแล้วค่ะ แอดมินจะรีบส่งรหัสใหม่ให้ในหน้านี้นะคะ ♡");
+        switchNavTab("claims");
       } catch (err) {
-        alert('เกิดข้อผิดพลาดในการรับซอง: ' + err.message);
+        alert("ส่งคำร้องไม่สำเร็จ: " + err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = origText;
+        btn.textContent = "ส่งเรื่องแจ้งเคลม ♡";
       }
     }
 
-    function generateSlipHash(str) {
-      let hash = 0;
-      for (let i = 0; i < str.length; i++) {
-        const char = str.charCodeAt(i);
-        hash = ((hash << 5) - hash) + char;
-        hash |= 0;
-      }
-      return 'slip_' + Math.abs(hash);
+    // โหลดประวัติการแจ้งเคลมของลูกค้า
+    function loadClaimHistory(username) {
+      if (claimUnsub) claimUnsub();
+      claimUnsub = db.collection(DB_CLAIMS)
+        .where("username", "==", username)
+        .onSnapshot(snap => {
+          const listEl = document.getElementById("claimHistoryList");
+          if (snap.empty) {
+            listEl.innerHTML = '<p style="text-align:center; color:var(--text-muted); font-size:13px; padding:20px;">ยังไม่มีประวัติการแจ้งเคลมค่ะ ♡</p>';
+            return;
+          }
+
+          const claims = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          claims.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+
+          listEl.innerHTML = claims.map(c => {
+            const dt = c.createdAt ? new Date(c.createdAt.seconds * 1000).toLocaleString("th-TH") : "เพิ่งส่งเคลม";
+            let statusHtml = '<span class="claim-status-badge status-pending">รอแอดมินตรวจสอบ ♡</span>';
+            if (c.status === "resolved") {
+              statusHtml = '<span class="claim-status-badge status-resolved">เคลมสำเร็จแล้ว ♡</span>';
+            } else if (c.status === "rejected") {
+              statusHtml = '<span class="claim-status-badge status-rejected">ไม่เข้าเงื่อนไขเคลม</span>';
+            }
+
+            return `
+              <div class="order-history-card">
+                <div class="order-header-row">
+                  <span style="color:var(--c-main);">${escapeHTML(c.product)}</span>
+                  ${statusHtml}
+                </div>
+                <span class="order-time-tag">${dt}</span>
+                <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">
+                  <strong>ปัญหาที่แจ้ง:</strong> ${escapeHTML(c.reason)}
+                </div>
+                ${c.replacementCode ? `
+                  <div style="font-size:12px; font-weight:700; color:#16a34a; margin:6px 0 4px;">รหัสเคลมใหม่จากแอดมิน ♡:</div>
+                  <div class="order-code-box">${escapeHTML(c.replacementCode)}</div>
+                  <button type="button" class="order-copy-code-btn" onclick="copyText(${JSON.stringify(c.replacementCode)}, 'คัดลอกรหัสเคลมใหม่แล้วค่ะ ♡')">คัดลอกรหัสเคลมใหม่ ♡</button>
+                ` : ""}
+                ${c.adminNote ? `
+                  <div style="font-size:12px; color:#dc2626; margin-top:6px;">
+                    <strong>หมายเหตุจากแอดมิน:</strong> ${escapeHTML(c.adminNote)}
+                  </div>
+                ` : ""}
+              </div>
+            `;
+          }).join("");
+        });
     }
 
-    // ตรวจสอบสลิปผ่าน EasySlip API
+    // เติมเงินผ่านซองของขวัญ TrueMoney
+    async function handleRedeemVoucher() {
+      if (!currentUser) return openLoginModal();
+      const rawUrl = document.getElementById("voucherInput").value.trim();
+      if (!rawUrl || !rawUrl.includes("v=")) {
+        return alert("กรุณาวางลิงก์ซองของขวัญ TrueMoney ให้ถูกต้องนะคะ ♡");
+      }
+
+      const match = rawUrl.match(/v=([a-zA-Z0-9]+)/);
+      if (!match) return alert("ไม่พบรหัสซองของขวัญในลิงก์ค่ะ ♡");
+      const voucherCode = match[1];
+
+      const btn = document.getElementById("btnRedeemVoucher");
+      btn.disabled = true;
+      btn.textContent = "กำลังตรวจสอบซอง...";
+
+      try {
+        const usedSnap = await db.collection(DB_VOUCHERS).doc(voucherCode).get();
+        if (usedSnap.exists) {
+          throw new Error("ซองของขวัญนี้ถูกใช้งานไปแล้วค่ะ ♡");
+        }
+
+        const res = await fetch(`https://gift.truemoney.com/campaign/vouchers/${voucherCode}/redeem`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mobile: SHOP_WALLET_PHONE, voucher_hash: voucherCode })
+        });
+        const data = await res.json();
+
+        if (data?.status?.code === "SUCCESS") {
+          const amount = parseFloat(data.data?.my_ticket?.amount_baht || 0);
+          if (amount <= 0) throw new Error("ไม่พบยอดเงินในซองนี้ค่ะ");
+
+          await db.collection(DB_VOUCHERS).doc(voucherCode).set({
+            username: currentUser.username,
+            amount,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+
+          const userRef = db.collection(DB_USERS).doc(currentUser.username);
+          await db.runTransaction(async tx => {
+            const uSnap = await tx.get(userRef);
+            const cur = Number((uSnap.data() && uSnap.data().balance) || 0);
+            tx.update(userRef, { balance: cur + amount });
+          });
+
+          document.getElementById("voucherInput").value = "";
+          alert(`รับซองสำเร็จ! เติมเงิน +฿${amount.toFixed(2)} เข้าสู่กระเป๋าแล้วค่ะ ♡`);
+        } else {
+          throw new Error(data?.status?.message || "ไม่สามารถรับซองได้ กรุณาตรวจสอบลิงก์ซองอีกครั้งค่ะ");
+        }
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "ยืนยันการรับซองเติมเงิน ♡";
+      }
+    }
+
+    // แนบสลิปโอนเงิน (ตรวจเลขบัญชีล่าสุดจากหลังบ้าน)
     async function handleSlipUpload(event) {
       if (!currentUser) {
-        alert('กรุณาเข้าสู่ระบบก่อนแนบสลิปเติมเงินนะคะ ♡');
-        openLoginModal();
-        return;
+        event.target.value = "";
+        return openLoginModal();
       }
-
-      const file = event.target.files[0];
+      const file = event.target.files && event.target.files[0];
       if (!file) return;
 
-      const titleEl = document.getElementById('slipBoxTitle');
-      const subEl = document.getElementById('slipBoxSubtitle');
-      const origTitle = titleEl.textContent;
-      const origSub = subEl.textContent;
-
-      titleEl.textContent = 'กำลังตรวจสอบสลิปกับ EasySlip... ♡';
-      subEl.textContent = 'กรุณารอสักครู่นะคะ ระบบกำลังตรวจสอบสลิปอัตโนมัติ';
+      const titleEl = document.getElementById("slipBoxTitle");
+      titleEl.textContent = "กำลังตรวจสอบสลิป...";
 
       try {
         const formData = new FormData();
-        formData.append('file', file);
+        formData.append("file", file);
 
-        const response = await fetch('https://developer.easyslip.com/api/v1/verify', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${EASYSLIP_API_KEY}`
-          },
+        const res = await fetch("https://developer.easyslip.com/api/v1/verify", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${EASYSLIP_API_KEY}` },
           body: formData
         });
+        const result = await res.json();
 
-        const res = await response.json();
-
-        if (res.status !== 200 || !res.data) {
-          const errMsg = res.message || 'สลิปไม่ถูกต้อง หรือไม่พบข้อมูลในระบบธนาคารค่ะ ♡';
-          alert(errMsg);
-          return;
+        if (result.status !== 200 || !result.data) {
+          throw new Error("ไม่พบข้อมูลสลิปหรือสลิปไม่ถูกต้องค่ะ ♡");
         }
 
-        const slipData = res.data;
-        const amount = parseFloat(slipData.amount ? (slipData.amount.amount || slipData.amount) : 0);
-        const transRef = slipData.transRef || generateSlipHash(file.name + file.size + amount);
+        const slipData = result.data;
+        const transRef = slipData.transRef;
+        const amount = Number(slipData.amount?.amount || 0);
+        const receiverAcc = String(slipData.receiver?.account?.bank?.account || slipData.receiver?.account?.proxy?.account || "").replace(/[^0-9]/g, "");
+        const expectedAccDigits = String(currentBankAccount).replace(/[^0-9]/g, "");
 
-        if (!amount || isNaN(amount) || amount <= 0) {
-          alert('ไม่สามารถอ่านยอดเงินจากสลิปได้ กรุณาติดต่อแอดมินนะคะ ♡');
-          return;
+        // ตรวจสอบเลขบัญชีปลายทางแบบยืดหยุ่น (เช็กเลข 4 ตัวท้ายตรงกับบัญชีที่ตั้งในหลังบ้าน)
+        if (expectedAccDigits.length >= 4 && receiverAcc.length >= 4) {
+          const last4Expected = expectedAccDigits.slice(-4);
+          if (!receiverAcc.includes(last4Expected)) {
+            throw new Error(`เลขบัญชีปลายทางในสลิปไม่ตรงกับบัญชีร้าน (${currentBankAccount}) ค่ะ ♡`);
+          }
         }
 
-        const slipDoc = await db.collection(DB_SLIPS).doc(transRef).get();
-        if (slipDoc.exists) {
-          alert('สลิปนี้เคยใช้งานเติมเงินไปแล้ว ไม่สามารถใช้ซ้ำได้ค่ะ ♡');
-          return;
+        const slipRef = db.collection(DB_SLIPS).doc(transRef);
+        const slipSnap = await slipRef.get();
+        if (slipSnap.exists) {
+          throw new Error("สลิปนี้ถูกใช้งานไปแล้วค่ะ ♡");
         }
 
-        await db.runTransaction(async t => {
-          const uRef = db.collection(DB_USERS).doc(currentUser.docId);
-          const uDoc = await t.get(uRef);
-          const curBal = (uDoc.data() && uDoc.data().balance) || 0;
-
-          t.update(uRef, { balance: curBal + amount });
-          t.set(db.collection(DB_SLIPS).doc(transRef), {
-            username: currentUser.username,
-            amount: amount,
-            transRef: transRef,
-            bank: (slipData.sender && slipData.sender.bank && slipData.sender.bank.name) || 'THMB',
-            usedAt: firebase.firestore.FieldValue.serverTimestamp()
-          });
+        await slipRef.set({
+          username: currentUser.username,
+          amount,
+          transRef,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
 
-        alert(`ตรวจสลิปสำเร็จเรียบร้อยแล้วค่ะ!\nระบบเติมเงินจำนวน ฿${amount.toFixed(2)} เข้ากระเป๋าของคุณทันที ♡`);
+        const userRef = db.collection(DB_USERS).doc(currentUser.username);
+        await db.runTransaction(async tx => {
+          const uSnap = await tx.get(userRef);
+          const cur = Number((uSnap.data() && uSnap.data().balance) || 0);
+          tx.update(userRef, { balance: cur + amount });
+        });
 
+        alert(`ตรวจสอบสลิปสำเร็จ! เติมเงิน +฿${amount.toFixed(2)} เข้าสู่กระเป๋าเรียบร้อยแล้วค่ะ ♡`);
       } catch (err) {
-        alert('เกิดข้อผิดพลาดในการตรวจสอบสลิป: ' + err.message);
+        alert(err.message || "ตรวจสอบสลิปไม่สำเร็จค่ะ");
       } finally {
-        titleEl.textContent = origTitle;
-        subEl.textContent = origSub;
-        document.getElementById('slipFileInput').value = '';
+        titleEl.textContent = "แนบสลิปโอนเงิน (ตรวจยอดเงินอัตโนมัติ) ♡";
+        event.target.value = "";
       }
     }
 
-    function copyText(str, msg) {
-      navigator.clipboard.writeText(str).then(() => alert(msg));
+    // คืนค่าล็อกอินเดิมถ้ามี
+    const savedUser = localStorage.getItem("nonghoshi_active_user");
+    if (savedUser) {
+      try {
+        onUserLoggedIn(JSON.parse(savedUser));
+      } catch (e) {}
     }
 
-    // รูปลอย mjiy0o.png
-    const floatBox = document.getElementById('floatContainer');
-    setInterval(() => {
-      const el = document.createElement('img');
-      el.src = 'https://files.catbox.moe/mjiy0o.png';
-      el.className = 'float-item';
-      el.style.left = (Math.random() * 90) + 'vw';
-      el.style.animationDuration = (8 + Math.random() * 6) + 's';
-      floatBox.appendChild(el);
-      setTimeout(() => el.remove(), 14000);
-    }, 1600);
+    // รูปลอยตกแต่ง
+    const floatContainer = document.getElementById("floatContainer");
+    for (let i = 0; i < 8; i++) {
+      const img = document.createElement("img");
+      img.src = "https://files.catbox.moe/mjiy0o.png";
+      img.className = "float-item";
+      img.style.left = (Math.random() * 90) + "vw";
+      img.style.animationDuration = (10 + Math.random() * 7) + "s";
+      img.style.animationDelay = (Math.random() * 8) + "s";
+      floatContainer.appendChild(img);
+    }
   </script>
 </body>
 </html>
