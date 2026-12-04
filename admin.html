@@ -26,12 +26,52 @@
       background: radial-gradient(circle at top, #ffffff 0%, #fdf2f8 55%, #ede9fe 100%);
       color: var(--text); min-height: 100vh; padding: 20px 14px 60px; display: flex; justify-content: center;
     }
-    .container { width: 100%; max-width: 480px; }
+    .container { width: 100%; max-width: 500px; }
+
+    /* Toast แจ้งเตือนแอดมิน */
+    .admin-toast-stack {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 460px;
+      z-index: 999999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .admin-toast-item {
+      background: #ffffff;
+      border: 1.5px solid var(--c-main);
+      border-radius: 18px;
+      padding: 11px 14px;
+      box-shadow: 0 8px 22px rgba(244, 114, 182, 0.32);
+      animation: popDown 0.3s ease;
+      pointer-events: auto;
+    }
+    @keyframes popDown {
+      from { opacity: 0; transform: translateY(-12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     .card {
       background: var(--card-bg); border-radius: 24px; padding: 20px;
       box-shadow: 0 10px 25px rgba(244, 114, 182, 0.25); border: 1.5px solid #fff; margin-bottom: 16px;
     }
     .title { font-size: 18px; font-weight: 700; color: var(--c-main); text-align: center; margin-bottom: 14px; }
+    .section-divider {
+      border: none;
+      border-top: 1.5px dashed var(--c-border);
+      margin: 18px 0 14px;
+    }
+    .sub-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--c-deep);
+      margin-bottom: 10px;
+    }
     .field-group { margin-bottom: 12px; }
     .field-label { font-size: 13px; font-weight: 600; margin-bottom: 4px; display: block; }
     .input-box, .textarea-box {
@@ -48,14 +88,46 @@
     .tab-btn {
       flex-shrink: 0; padding: 9px 12px; border: none; border-radius: 16px;
       background: #ffffff; color: var(--text); font-weight: 600; cursor: pointer;
-      border: 1px solid var(--c-border); font-size: 12.5px;
+      border: 1px solid var(--c-border); font-size: 12.5px; position: relative;
     }
     .tab-btn.active {
       background: linear-gradient(135deg, var(--c-border), var(--c-main));
       color: #fff; border-color: transparent;
     }
+    .badge-count {
+      background: #ef4444;
+      color: #fff;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 99px;
+      margin-left: 4px;
+    }
     .tab-content { display: none; }
     .tab-content.active { display: block; }
+
+    .bulk-add-bar {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      background: #fdf2f8;
+      border: 1.5px dashed var(--c-main);
+      border-radius: 16px;
+      padding: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-mini {
+      border: 1.5px solid var(--c-border);
+      background: #fff;
+      color: var(--c-main);
+      border-radius: 12px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-mini:active { transform: scale(0.96); }
 
     .app-admin-card {
       background: #fff; border: 1.5px solid var(--c-border); border-radius: 18px;
@@ -64,6 +136,14 @@
     .plan-stock-card {
       background: #fdf2f8; border: 1px dashed var(--c-main); border-radius: 12px;
       padding: 10px; margin-top: 8px;
+    }
+
+    .claim-admin-card {
+      background: #fff;
+      border: 1.5px solid var(--c-border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
     }
 
     .btn {
@@ -85,8 +165,10 @@
 </head>
 <body>
 
+<div class="admin-toast-stack" id="adminToastStack"></div>
+
 <div class="container">
-  <!-- ล็อกอินแอดมิน (แสดงเป็น email และ password) -->
+  <!-- ล็อกอินแอดมิน -->
   <div class="card" id="loginBox">
     <div class="title">Admin Dashboard ♡ nonghoshi</div>
     <div class="field-group">
@@ -103,17 +185,18 @@
   <!-- แผงแดชบอร์ด -->
   <div id="dashboardBox" class="hidden">
     <div class="nav-tabs">
-      <button type="button" class="tab-btn active" onclick="switchAdminTab('general')">1. ร้านค้า ♡</button>
-      <button type="button" class="tab-btn" onclick="switchAdminTab('apps')">2. แอพ & สต็อก ♡</button>
-      <button type="button" class="tab-btn" onclick="switchAdminTab('wallet')">3. เติมเงินแอดมิน ♡</button>
-      <button type="button" class="tab-btn" onclick="switchAdminTab('agents')">4. ยศตัวแทน ♡</button>
-      <button type="button" class="tab-btn" onclick="switchAdminTab('account')">5. บัญชีแอดมิน ♡</button>
+      <button type="button" class="tab-btn active" onclick="switchAdminTab('general', this)">1. ร้านค้า & บัญชี ♡</button>
+      <button type="button" class="tab-btn" onclick="switchAdminTab('apps', this)">2. แอพ & สต็อก ♡</button>
+      <button type="button" class="tab-btn" onclick="switchAdminTab('claims', this)">3. แจ้งเคลม <span class="badge-count" id="pendingClaimsCount">0</span></button>
+      <button type="button" class="tab-btn" onclick="switchAdminTab('wallet', this)">4. เติมเงิน ♡</button>
+      <button type="button" class="tab-btn" onclick="switchAdminTab('agents', this)">5. ยศตัวแทน ♡</button>
+      <button type="button" class="tab-btn" onclick="switchAdminTab('account', this)">6. บัญชีแอดมิน ♡</button>
     </div>
 
-    <!-- แถบ 1: ข้อมูลหน้าร้าน -->
+    <!-- แถบ 1: ข้อมูลหน้าร้าน + เลขบัญชีรับโอน + ปุ่มรูป 4 ช่อง -->
     <div class="tab-content active" id="tab-general">
       <div class="card">
-        <div class="title">ข้อมูลโปรไฟล์ร้าน ♡</div>
+        <div class="title">ข้อมูลโปรไฟล์ร้าน & เลขบัญชี ♡</div>
         <div class="field-group">
           <label class="field-label">ชื่อร้าน</label>
           <input type="text" id="cfgShopName" class="input-box">
@@ -138,21 +221,98 @@
           <label class="field-label">URL เพลง (.mp3)</label>
           <input type="text" id="cfgMusic" class="input-box">
         </div>
-        <button type="button" class="btn" onclick="saveGeneralConfig()">บันทึกข้อมูลหน้าร้าน ♡</button>
+
+        <hr class="section-divider">
+        <div class="sub-title">แก้ไขเลขบัญชี & ข้อมูลหน้า Payment (ซิงก์ตรวจสลิปอัตโนมัติ) ♡</div>
+
+        <div class="field-group">
+          <label class="field-label">ชื่อธนาคาร (เช่น ttb / kbank / scb)</label>
+          <input type="text" id="cfgBankName" class="input-box" placeholder="ttb">
+        </div>
+        <div class="field-group">
+          <label class="field-label">เลขที่บัญชี (ระบบตรวจสลิปจะเช็กเลขบัญชีนี้ทันที)</label>
+          <input type="text" id="cfgBankAccount" class="input-box" placeholder="9219471142">
+        </div>
+        <div class="field-group">
+          <label class="field-label">ชื่อเจ้าของบัญชี</label>
+          <input type="text" id="cfgBankHolder" class="input-box" placeholder="ศิริลักษณ์ คงเพชรศักดิ์">
+        </div>
+        <div class="field-group">
+          <label class="field-label">ข้อความกรอบโชว์เลขบัญชี (ปรับแต่งอิสระ)</label>
+          <textarea id="cfgBankArtText" class="textarea-box" style="font-family:monospace;"></textarea>
+        </div>
+        <div class="field-group">
+          <label class="field-label">คำโน้ตสลิป (ปุ่มคัดลอก)</label>
+          <input type="text" id="cfgSlipNote" class="input-box" placeholder="ตัวแทนโฮชิ">
+        </div>
+        <div class="field-group">
+          <label class="field-label">ข้อความกรอบแจ้งโน้ตสลิป</label>
+          <textarea id="cfgNoteArtText" class="textarea-box" style="font-family:monospace;"></textarea>
+        </div>
+        <div class="field-group">
+          <label class="field-label">เบอร์รับซอง TrueMoney Wallet</label>
+          <input type="text" id="cfgWalletPhone" class="input-box" placeholder="0640923501">
+        </div>
+
+        <hr class="section-divider">
+        <div class="sub-title">ปุ่มรูปภาพ 4 ช่อง ขนาด 2:1 หน้า Home ♡</div>
+
+        <div class="field-group">
+          <label class="field-label">รูปปกช่องที่ 1 (ประวัติการแจ้งเคลมในเว็บ)</label>
+          <input type="text" id="cfgTile1Img" class="input-box">
+        </div>
+        <div class="field-group">
+          <label class="field-label">รูปปกช่องที่ 2 (วิธีแก้ปัญหาเบื้องต้น)</label>
+          <input type="text" id="cfgTile2Img" class="input-box">
+          <input type="text" id="cfgTile2Link" class="input-box" style="margin-top:6px;" placeholder="ลิงก์ปลายทางช่องที่ 2">
+        </div>
+        <div class="field-group">
+          <label class="field-label">รูปปกช่องที่ 3 (วิธีแก้ปัญหาเข้าสู่ระบบแอปต่างๆ)</label>
+          <input type="text" id="cfgTile3Img" class="input-box">
+          <input type="text" id="cfgTile3Link" class="input-box" style="margin-top:6px;" placeholder="ลิงก์ปลายทางช่องที่ 3">
+        </div>
+        <div class="field-group">
+          <label class="field-label">รูปปกช่องที่ 4 (กลุ่มตัวแทน)</label>
+          <input type="text" id="cfgTile4Img" class="input-box">
+          <input type="text" id="cfgTile4Link" class="input-box" style="margin-top:6px;" placeholder="ลิงก์ปลายทางช่องที่ 4">
+        </div>
+
+        <button type="button" class="btn" onclick="saveGeneralConfig()">บันทึกข้อมูลร้านค้า & เลขบัญชีทั้งหมด ♡</button>
       </div>
     </div>
 
-    <!-- แถบ 2: แอพ & 2 ราคา + แบบฟอร์มสต็อกยาวๆ -->
+    <!-- แถบ 2: แอพ & สต็อก (กดเพิ่มทีเดียวได้หลายกล่องแบบ +เพิ่มๆ) -->
     <div class="tab-content" id="tab-apps">
       <div class="card">
         <div class="title">จัดการแอพ, แบบฟอร์มสต็อก & ราคาส่ง ♡</div>
+
+        <!-- แถบเพิ่มสินค้าทีเดียวหลายกล่อง -->
+        <div class="bulk-add-bar">
+          <span style="font-size:12.5px; font-weight:700; color:var(--c-deep);">เพิ่มกล่องแอพทีเดียว:</span>
+          <button type="button" class="btn-mini" onclick="addBulkAppBoxes(1)">+1 แอพ</button>
+          <button type="button" class="btn-mini" onclick="addBulkAppBoxes(3)">+3 แอพ</button>
+          <button type="button" class="btn-mini" onclick="addBulkAppBoxes(5)">+5 แอพ</button>
+          <input type="number" id="customBulkCount" class="input-box" style="width:72px; padding:6px 8px; font-size:12px;" placeholder="จำนวน" min="1" max="30">
+          <button type="button" class="btn-mini" style="background:var(--c-main); color:#fff; border-color:transparent;" onclick="addCustomBulkApps()">+ เพิ่มเลย</button>
+        </div>
+
         <div id="appsListContainer"></div>
-        <button type="button" class="btn btn-secondary" onclick="addNewAppBox()">+ เพิ่มกล่องแอพพรีเมี่ยมใหม่ ♡</button>
-        <button type="button" class="btn" onclick="saveAllApps()">บันทึกรายการแอพ & สต็อกทั้งหมด ♡</button>
+        <button type="button" class="btn btn-secondary" onclick="addBulkAppBoxes(1)">+ เพิ่มกล่องแอพพรีเมี่ยมใหม่ ♡</button>
+        <button type="button" class="btn" onclick="saveAllApps()">บันทึกรายการแอพ & สต็อกทั้งหมด (แจ้งเตือนหน้าเว็บทันที) ♡</button>
       </div>
     </div>
 
-    <!-- แถบ 3: เติมเงินแอดมิน / ลูกค้า -->
+    <!-- แถบ 3: จัดการคำร้องแจ้งเคลมของลูกค้า -->
+    <div class="tab-content" id="tab-claims">
+      <div class="card">
+        <div class="title">รายการแจ้งเคลมจากลูกค้า ♡</div>
+        <div id="adminClaimsContainer">
+          <p style="text-align:center; font-size:13px; color:#6e6468;">กำลังโหลดรายการแจ้งเคลม...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- แถบ 4: เติมเงินแอดมิน / ลูกค้า -->
     <div class="tab-content" id="tab-wallet">
       <div class="card">
         <div class="title">เติมเครดิตแอดมิน & ลูกค้า ♡</div>
@@ -178,7 +338,7 @@
       </div>
     </div>
 
-    <!-- แถบ 4: ยศตัวแทน -->
+    <!-- แถบ 5: ยศตัวแทน -->
     <div class="tab-content" id="tab-agents">
       <div class="card">
         <div class="title">จัดการยศตัวแทนจำหน่าย ♡</div>
@@ -193,7 +353,7 @@
       </div>
     </div>
 
-    <!-- แถบ 5: รหัสแอดมิน -->
+    <!-- แถบ 6: รหัสแอดมิน -->
     <div class="tab-content" id="tab-account">
       <div class="card">
         <div class="title">บัญชีแอดมิน ♡</div>
@@ -217,7 +377,6 @@
 </div>
 
 <script>
-  // เชื่อมต่อ Firebase โปรเจกต์ butterbear-d2afd
   const firebaseConfig = {
     apiKey: "AIzaSyCkcPDpXEX4Hopb8d7qJu1UypTKXEC0rqw",
     authDomain: "butterbear-d2afd.firebaseapp.com",
@@ -233,15 +392,41 @@
 
   const DB_SITE = "nonghoshi_site";
   const DB_APPS = "nonghoshi_apps";
+  const DB_ORDERS = "nonghoshi_orders";
+  const DB_CLAIMS = "nonghoshi_claims";
   const DB_USERS = "nonghoshi_users";
 
-  // ข้อมูลแอดมิน
   let adminUser = "nongshi";
   let adminEmail = "wxrqsrz@gmail.com";
   let adminPass = "wxrqsrz1234";
   let appsEditData = [];
 
   const FORM_SEPARATOR = "\n===\n";
+
+  function escapeHTML(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function showAdminToast(title, detail) {
+    const stack = document.getElementById("adminToastStack");
+    if (!stack) return;
+    const div = document.createElement("div");
+    div.className = "admin-toast-item";
+    div.innerHTML = `
+      <div style="font-size:13px; font-weight:700; color:var(--c-deep);">${escapeHTML(title)}</div>
+      <div style="font-size:12px; color:#57534e; margin-top:2px;">${escapeHTML(detail)}</div>
+    `;
+    stack.appendChild(div);
+    setTimeout(() => {
+      div.style.opacity = "0";
+      div.style.transition = "opacity 0.3s ease";
+      setTimeout(() => div.remove(), 320);
+    }, 5000);
+  }
 
   async function ensureAdminUserExists() {
     const adminRef = db.collection(DB_USERS).doc(adminUser);
@@ -270,42 +455,60 @@
   });
 
   async function handleLogin() {
-    const inputVal = document.getElementById('loginInputUser').value.trim();
-    const p = document.getElementById('loginInputPass').value.trim();
+    const inputVal = document.getElementById("loginInputUser").value.trim();
+    const p = document.getElementById("loginInputPass").value.trim();
 
     const isUserMatch = (inputVal === adminUser || inputVal === adminEmail);
 
     if (isUserMatch && p === adminPass) {
       await ensureAdminUserExists();
-      document.getElementById('loginBox').classList.add('hidden');
-      document.getElementById('dashboardBox').classList.remove('hidden');
+      document.getElementById("loginBox").classList.add("hidden");
+      document.getElementById("dashboardBox").classList.remove("hidden");
       loadAllAdminData();
       listenAgentsList();
+      listenClaimsAdmin();
+      listenOrdersAdminToast();
     } else {
-      alert('email หรือ password ไม่ถูกต้องค่ะ ♡');
+      alert("email หรือ password ไม่ถูกต้องค่ะ ♡");
     }
   }
 
-  function switchAdminTab(name) {
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-    event.currentTarget.classList.add('active');
-    document.getElementById(`tab-${name}`).classList.add('active');
+  function switchAdminTab(name, btnEl) {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+    if (btnEl) btnEl.classList.add("active");
+    document.getElementById(`tab-${name}`).classList.add("active");
   }
 
   function loadAllAdminData() {
     db.collection(DB_SITE).doc("config").get().then(doc => {
       const d = doc.exists ? doc.data() : {};
-      document.getElementById('cfgShopName').value = d.shopName || "nonghoshi ♡";
-      document.getElementById('cfgShopBio').value = d.shopBio || `กดเว็บได้ตลอด 24 ชั่วโมง สมัครแล้วทักแจ้งยูสและช่องทางการขายนะคับ แอพมีปัญหาทักในไลน์only`;
-      document.getElementById('cfgBanner').value = d.bannerImg || "https://files.catbox.moe/ijxfin.png";
-      document.getElementById('cfgProfile').value = d.profileImg || "https://files.catbox.moe/98xnxn.jpeg";
-      document.getElementById('cfgLineOa').value = d.lineOaUrl || "https://line.me/ti/p/BxmZSASbBs";
-      document.getElementById('cfgMusic').value = d.musicUrl || "https://file.garden/asG8Gt-rqWIpi3II/%E0%B8%82%E0%B8%B5%E0%B9%89%E0%B9%81%E0%B8%87%20-%20SAUCE%20BKK%20(%E0%B9%80%E0%B8%99%E0%B8%B7%E0%B9%89%E0%B8%AD%E0%B9%80%E0%B8%9E%E0%B8%A5%E0%B8%87).mp3";
+      document.getElementById("cfgShopName").value = d.shopName || "nonghoshi ♡";
+      document.getElementById("cfgShopBio").value = d.shopBio || "กดเว็บได้ตลอด 24 ชั่วโมง สมัครแล้วทักแจ้งยูสและช่องทางการขายนะคับ แอพมีปัญหาทักในไลน์only";
+      document.getElementById("cfgBanner").value = d.bannerImg || "https://files.catbox.moe/ijxfin.png";
+      document.getElementById("cfgProfile").value = d.profileImg || "https://files.catbox.moe/98xnxn.jpeg";
+      document.getElementById("cfgLineOa").value = d.lineOaUrl || "https://line.me/ti/p/BxmZSASbBs";
+      document.getElementById("cfgMusic").value = d.musicUrl || "https://file.garden/asG8Gt-rqWIpi3II/%E0%B8%82%E0%B8%B5%E0%B9%89%E0%B9%81%E0%B8%87%20-%20SAUCE%20BKK%20(%E0%B9%80%E0%B8%99%E0%B8%B7%E0%B9%89%E0%B8%AD%E0%B9%80%E0%B8%9E%E0%B8%A5%E0%B8%87).mp3";
+
+      document.getElementById("cfgBankName").value = d.bankName || "ttb";
+      document.getElementById("cfgBankAccount").value = d.bankAccount || "9219471142";
+      document.getElementById("cfgBankHolder").value = d.bankAccountHolder || "ศิริลักษณ์ คงเพชรศักดิ์";
+      document.getElementById("cfgBankArtText").value = d.bankArtText || ".𓈒∶ ศิริลักษณ์  ཾ คงเพชรศักดิ์\n       ttb𓈒     9219471142\n༷";
+      document.getElementById("cfgSlipNote").value = d.slipNote || "ตัวแทนโฮชิ";
+      document.getElementById("cfgNoteArtText").value = d.noteArtText || "┄ 𓂂♡ เค้ารบกวนตัวแทน𓈒 ִֺֺ🪽𓈒 \n     ׅ  𓈒ׅโน๊ตสลิปให้เค้าทีนะคะ𓂂ֺֺ\n             ﹝ 𓈒ׅตัวแทนโฮชิ𓈒﹞\n ⢿ 𓈒 เพื่อป้องกันการโดนแอบอ้าง\n 𓂂ִֺֺหากลืมโน๊ตให้โอนเพิ่มมา 𓈒0.01𓈒ִ  \n    𓈒ִ♡ พร้อมโน๊ตสลิปนะคะ 𓈒 👀";
+      document.getElementById("cfgWalletPhone").value = d.walletPhone || "0640923501";
+
+      document.getElementById("cfgTile1Img").value = d.tile1Img || "https://file.garden/asG8Gt-rqWIpi3II/%E0%B9%84%E0%B8%A1%E0%B9%88%E0%B8%A1%E0%B8%B5%E0%B8%8A%E0%B8%B7%E0%B9%88%E0%B8%AD%2058_20261204134018.png";
+      document.getElementById("cfgTile2Img").value = d.tile2Img || "https://file.garden/asG8Gt-rqWIpi3II/%E0%B9%84%E0%B8%A1%E0%B9%88%E0%B8%A1%E0%B8%B5%E0%B8%8A%E0%B8%B7%E0%B9%88%E0%B8%AD%2059_20261204134451.png";
+      document.getElementById("cfgTile2Link").value = d.tile2Link || "https://drive.google.com/drive/folders/1Eb7JR-Ri5Y-qnZk10ntfqi2v97Cvv-Uy";
+      document.getElementById("cfgTile3Img").value = d.tile3Img || "https://file.garden/asG8Gt-rqWIpi3II/%E0%B9%84%E0%B8%A1%E0%B9%88%E0%B8%A1%E0%B8%B5%E0%B8%8A%E0%B8%B7%E0%B9%88%E0%B8%AD%2060_20261204134829.png";
+      document.getElementById("cfgTile3Link").value = d.tile3Link || "https://drive.google.com/drive/folders/11BCQzo2IdlxoKNgK2_-HwJmdwCSqCVdV";
+      document.getElementById("cfgTile4Img").value = d.tile4Img || "https://file.garden/asG8Gt-rqWIpi3II/%E0%B9%84%E0%B8%A1%E0%B9%88%E0%B8%A1%E0%B8%B5%E0%B8%8A%E0%B8%B7%E0%B9%88%E0%B8%AD%2061_20261204135244.png";
+      document.getElementById("cfgTile4Link").value = d.tile4Link || "https://linkbio.co/agennonghoshi1234";
     });
 
-    document.getElementById('newAdminUser').value = adminUser;
-    document.getElementById('newAdminEmail').value = adminEmail;
+    document.getElementById("newAdminUser").value = adminUser;
+    document.getElementById("newAdminEmail").value = adminEmail;
 
     db.collection(DB_APPS).orderBy("order", "asc").get().then(snap => {
       if (!snap.empty) {
@@ -325,26 +528,6 @@
               { name: "30 day", price: 105, agentPrice: 90, stock: [] },
               { name: "30 day เคลม", price: 110, agentPrice: 95, stock: [] }
             ]
-          },
-          {
-            name: "youtube",
-            thumb: "https://files.catbox.moe/o8wqpz.jpeg",
-            desc: "",
-            order: 1,
-            plans: [
-              { name: "30 d ไม่ต่อเมล", price: 20, agentPrice: 15, stock: [] },
-              { name: "30 d เคลม", price: 25, agentPrice: 20, stock: [] }
-            ]
-          },
-          {
-            name: "spotify",
-            thumb: "https://files.catbox.moe/c7sg6u.jpeg",
-            desc: "",
-            order: 2,
-            plans: [
-              { name: "30 d ( เมลลูกค้า )", price: 55, agentPrice: 45, stock: [] },
-              { name: "30 d ( เมลร้าน )", price: 65, agentPrice: 55, stock: [] }
-            ]
           }
         ];
       }
@@ -353,20 +536,20 @@
   }
 
   function renderAppsEditor() {
-    const box = document.getElementById('appsListContainer');
-    box.innerHTML = '';
+    const box = document.getElementById("appsListContainer");
+    box.innerHTML = "";
 
     appsEditData.forEach((app, aIdx) => {
-      const card = document.createElement('div');
-      card.className = 'app-admin-card';
+      const card = document.createElement("div");
+      card.className = "app-admin-card";
 
-      let plansHtml = '';
+      let plansHtml = "";
       (app.plans || []).forEach((p, pIdx) => {
         const stockStr = (p.stock || []).join(FORM_SEPARATOR);
         plansHtml += `
           <div class="plan-stock-card">
             <div style="display:flex; gap:6px; margin-bottom:4px; align-items:center;">
-              <input type="text" class="input-box" value="${p.name}" style="flex:2;" placeholder="ชื่อแพ็กเกจ" oninput="appsEditData[${aIdx}].plans[${pIdx}].name=this.value">
+              <input type="text" class="input-box" value="${escapeHTML(p.name)}" style="flex:2;" placeholder="ชื่อแพ็กเกจ" oninput="appsEditData[${aIdx}].plans[${pIdx}].name=this.value">
               <input type="number" class="input-box" value="${p.price}" style="flex:1;" placeholder="ราคาปกติ (฿)" oninput="appsEditData[${aIdx}].plans[${pIdx}].price=parseFloat(this.value)||0">
               <input type="number" class="input-box" value="${p.agentPrice || ''}" style="flex:1; border-color:var(--agent-gold); background:#fffbeb;" placeholder="ราคาส่ง (฿)" oninput="appsEditData[${aIdx}].plans[${pIdx}].agentPrice=parseFloat(this.value)||0">
               <button type="button" style="background:#fee2e2; border:none; color:#ef4444; border-radius:10px; padding:0 8px; height:36px;" onclick="removePlan(${aIdx}, ${pIdx})">✕</button>
@@ -374,7 +557,7 @@
             <label style="font-size:11.5px; color:#475569; font-weight:700;">
               วางแบบฟอร์มส่งรหัสยาวๆ ได้เลย (หากมีหลายชุดให้คั่นด้วย ===) ♡:
             </label>
-            <textarea class="textarea-box" style="font-size:12px; font-family:monospace; min-height:120px; white-space:pre;" placeholder="วางแบบฟอร์มส่งรหัสที่นี่ได้ยาวๆ เลยค่ะ..." oninput="updateStock(${aIdx}, ${pIdx}, this.value)">${stockStr}</textarea>
+            <textarea class="textarea-box" style="font-size:12px; font-family:monospace; min-height:110px; white-space:pre;" placeholder="วางแบบฟอร์มส่งรหัสที่นี่..." oninput="updateStock(${aIdx}, ${pIdx}, this.value)">${escapeHTML(stockStr)}</textarea>
             <div style="font-size:11px; color:#64748b; margin-top:2px;">
               คงเหลือในสต็อก: <strong style="color:var(--c-main);">${(p.stock || []).length}</strong> ชุด ♡
             </div>
@@ -384,25 +567,28 @@
 
       card.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <strong style="color:var(--c-main);">กล่องแอพที่ ${aIdx+1} ♡</strong>
+          <strong style="color:var(--c-main);">กล่องแอพที่ ${aIdx + 1} ♡</strong>
           <button type="button" style="background:#fee2e2; border:none; color:#ef4444; border-radius:10px; padding:4px 8px; font-size:12px;" onclick="deleteApp(${aIdx})">ลบแอพนี้ ♡</button>
         </div>
         <div class="field-group">
           <label class="field-label">ชื่อแอพ</label>
-          <input type="text" class="input-box" value="${app.name}" oninput="appsEditData[${aIdx}].name=this.value">
+          <input type="text" class="input-box" value="${escapeHTML(app.name)}" oninput="appsEditData[${aIdx}].name=this.value">
         </div>
         <div class="field-group">
           <label class="field-label">URL รูปปกแอพ</label>
-          <input type="text" class="input-box" value="${app.thumb}" oninput="appsEditData[${aIdx}].thumb=this.value">
+          <input type="text" class="input-box" value="${escapeHTML(app.thumb)}" oninput="appsEditData[${aIdx}].thumb=this.value">
         </div>
         <div class="field-group">
           <label class="field-label">คำอธิบายเมื่อกดเข้าไป</label>
-          <input type="text" class="input-box" value="${app.desc || ''}" oninput="appsEditData[${aIdx}].desc=this.value">
+          <input type="text" class="input-box" value="${escapeHTML(app.desc || '')}" oninput="appsEditData[${aIdx}].desc=this.value">
         </div>
         
         <label class="field-label" style="margin-top:10px;">แพ็กเกจ & แบบฟอร์มสต็อก (ช่องขวาคือ ราคาส่ง) ♡:</label>
         ${plansHtml}
-        <button type="button" class="btn btn-secondary" style="padding:8px; font-size:12px; margin-top:8px;" onclick="addPlanToApp(${aIdx})">+ เพิ่มแพ็กเกจย่อย ♡</button>
+        <div style="display:flex; gap:6px; margin-top:8px;">
+          <button type="button" class="btn btn-secondary" style="padding:8px; font-size:12px; margin-top:0;" onclick="addPlanToApp(${aIdx}, 1)">+ เพิ่ม 1 แพ็กเกจ ♡</button>
+          <button type="button" class="btn btn-secondary" style="padding:8px; font-size:12px; margin-top:0;" onclick="addPlanToApp(${aIdx}, 3)">+ เพิ่ม 3 แพ็กเกจ ♡</button>
+        </div>
       `;
       box.appendChild(card);
     });
@@ -417,8 +603,10 @@
     appsEditData[aIdx].plans[pIdx].stock = forms;
   }
 
-  function addPlanToApp(aIdx) {
-    appsEditData[aIdx].plans.push({ name: "แพ็กเกจใหม่", price: 10, agentPrice: 8, stock: [] });
+  function addPlanToApp(aIdx, count = 1) {
+    for (let i = 0; i < count; i++) {
+      appsEditData[aIdx].plans.push({ name: "แพ็กเกจใหม่", price: 10, agentPrice: 8, stock: [] });
+    }
     renderAppsEditor();
   }
 
@@ -427,15 +615,26 @@
     renderAppsEditor();
   }
 
-  function addNewAppBox() {
-    appsEditData.push({
-      name: "แอพใหม่",
-      thumb: "https://files.catbox.moe/kszmeo.jpeg",
-      desc: "",
-      order: appsEditData.length,
-      plans: [{ name: "30 day", price: 50, agentPrice: 40, stock: [] }]
-    });
+  // เพิ่มกล่องแอพทีเดียวหลายรายการ
+  function addBulkAppBoxes(count) {
+    const qty = Math.min(30, Math.max(1, Number(count) || 1));
+    for (let i = 0; i < qty; i++) {
+      appsEditData.push({
+        name: `แอพใหม่ ${appsEditData.length + 1}`,
+        thumb: "https://files.catbox.moe/kszmeo.jpeg",
+        desc: "",
+        order: appsEditData.length,
+        plans: [{ name: "30 day", price: 50, agentPrice: 40, stock: [] }]
+      });
+    }
     renderAppsEditor();
+  }
+
+  function addCustomBulkApps() {
+    const qty = parseInt(document.getElementById("customBulkCount").value, 10);
+    if (!qty || qty <= 0) return alert("กรุณาระบุจำนวนกล่องแอพที่ต้องการเพิ่มค่ะ ♡");
+    addBulkAppBoxes(qty);
+    document.getElementById("customBulkCount").value = "";
   }
 
   function deleteApp(aIdx) {
@@ -445,9 +644,119 @@
     }
   }
 
+  // แจ้งเตือนแอดมินเวลามีออเดอร์ใหม่
+  let firstOrderLoad = true;
+  function listenOrdersAdminToast() {
+    db.collection(DB_ORDERS).orderBy("createdAt", "desc").limit(1).onSnapshot(snap => {
+      if (firstOrderLoad) {
+        firstOrderLoad = false;
+        return;
+      }
+      snap.docChanges().forEach(change => {
+        if (change.type === "added") {
+          const o = change.doc.data();
+          showAdminToast(
+            "มีออเดอร์สั่งซื้อใหม่เข้ามา! ♡",
+            `ลูกค้า: ${o.username} | ${o.appName} (${o.planName}) ฿${o.price}`
+          );
+        }
+      });
+    });
+  }
+
+  // จัดการรายการแจ้งเคลมของลูกค้า + ส่งรหัสเคลมกลับเข้าเว็บ
+  let firstClaimsLoad = true;
+  function listenClaimsAdmin() {
+    db.collection(DB_CLAIMS).onSnapshot(snap => {
+      const box = document.getElementById("adminClaimsContainer");
+      const countBadge = document.getElementById("pendingClaimsCount");
+
+      if (!firstClaimsLoad) {
+        snap.docChanges().forEach(ch => {
+          if (ch.type === "added") {
+            const c = ch.doc.data();
+            showAdminToast("มีคำร้องแจ้งเคลมใหม่! ♡", `คุณ ${c.username} แจ้งเคลม: ${c.product}`);
+          }
+        });
+      }
+      firstClaimsLoad = false;
+
+      if (snap.empty) {
+        countBadge.textContent = "0";
+        box.innerHTML = '<p style="text-align:center; font-size:13px; color:#6e6468;">ยังไม่มีคำร้องแจ้งเคลมในระบบค่ะ ♡</p>';
+        return;
+      }
+
+      const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      list.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+
+      const pendingCount = list.filter(x => x.status === "pending").length;
+      countBadge.textContent = String(pendingCount);
+
+      box.innerHTML = list.map(c => {
+        const dt = c.createdAt ? new Date(c.createdAt.seconds * 1000).toLocaleString("th-TH") : "เพิ่งส่ง";
+        const isPending = c.status === "pending";
+        return `
+          <div class="claim-admin-card" style="border-color:${isPending ? 'var(--c-main)' : '#e2e8f0'};">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <strong style="color:var(--c-deep); font-size:14px;">ลูกค้า: ${escapeHTML(c.username)}</strong>
+              <span style="font-size:11px; font-weight:700; color:${isPending ? '#d97706' : '#16a34a'};">
+                ${isPending ? "รอส่งเคลม" : (c.status === "resolved" ? "ส่งเคลมแล้ว ✓" : "ปฏิเสธแล้ว")}
+              </span>
+            </div>
+            <div style="font-size:12px; color:#64748b; margin-bottom:6px;">${dt}</div>
+            <div style="font-size:13px; font-weight:700;">สินค้า: ${escapeHTML(c.product)}</div>
+            <div style="font-size:12.5px; color:#475569; margin:4px 0;">ปัญหา: ${escapeHTML(c.reason)}</div>
+            ${c.oldCode ? `<pre style="background:#f8fafc; border:1px dashed #cbd5e1; border-radius:10px; padding:8px; font-size:11.5px; white-space:pre-wrap; margin:6px 0;">${escapeHTML(c.oldCode)}</pre>` : ""}
+
+            <div class="field-group" style="margin-top:8px;">
+              <label class="field-label">วางรหัส/บัญชีเคลมใหม่ที่จะส่งให้ลูกค้า:</label>
+              <textarea id="claimReplyCode_${c.id}" class="textarea-box" style="min-height:70px; font-family:monospace; font-size:12px;" placeholder="วางเมลและรหัสเคลมใหม่ที่นี่...">${escapeHTML(c.replacementCode || "")}</textarea>
+            </div>
+            <div class="field-group">
+              <label class="field-label">หมายเหตุถึงลูกค้า (กรณีไม่เข้าเงื่อนไขหรือแจ้งเพิ่มเติม):</label>
+              <input type="text" id="claimReplyNote_${c.id}" class="input-box" value="${escapeHTML(c.adminNote || "")}" placeholder="เช่น ส่งรหัสใหม่ให้แล้วนะคะ / ประกันหมดอายุ">
+            </div>
+
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn" style="margin-top:0;" onclick="resolveCustomerClaim('${c.id}')">ส่งรหัสเคลมให้ลูกค้า ♡</button>
+              <button type="button" class="btn btn-secondary" style="margin-top:0; width:auto; white-space:nowrap;" onclick="rejectCustomerClaim('${c.id}')">ปฏิเสธเคลม</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    });
+  }
+
+  async function resolveCustomerClaim(claimId) {
+    const newCode = document.getElementById(`claimReplyCode_${claimId}`).value.trim();
+    const note = document.getElementById(`claimReplyNote_${claimId}`).value.trim();
+    if (!newCode) return alert("กรุณาวางรหัสเคลมใหม่ก่อนกดส่งให้ลูกค้านะคะ ♡");
+
+    await db.collection(DB_CLAIMS).doc(claimId).update({
+      status: "resolved",
+      replacementCode: newCode,
+      adminNote: note,
+      resolvedAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    alert("ส่งรหัสเคลมเข้าหน้าเว็บลูกค้าเรียบร้อยแล้วค่ะ ♡");
+  }
+
+  async function rejectCustomerClaim(claimId) {
+    const note = document.getElementById(`claimReplyNote_${claimId}`).value.trim();
+    if (!confirm("ยืนยันปฏิเสธคำร้องเคลมรายการนี้ใช่ไหมคะ? ♡")) return;
+
+    await db.collection(DB_CLAIMS).doc(claimId).update({
+      status: "rejected",
+      adminNote: note || "ไม่เข้าเงื่อนไขการรับประกัน",
+      resolvedAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    alert("อัปเดตสถานะเรียบร้อยแล้วค่ะ ♡");
+  }
+
   async function quickTopupAdmin() {
-    const amt = parseFloat(document.getElementById('quickAdminAmount').value.trim());
-    if (!amt || isNaN(amt) || amt <= 0) return alert('กรุณากรอกยอดเงินให้ถูกต้องค่ะ ♡');
+    const amt = parseFloat(document.getElementById("quickAdminAmount").value.trim());
+    if (!amt || isNaN(amt) || amt <= 0) return alert("กรุณากรอกยอดเงินให้ถูกต้องค่ะ ♡");
 
     await ensureAdminUserExists();
     const uRef = db.collection(DB_USERS).doc(adminUser);
@@ -460,11 +769,11 @@
   }
 
   async function adminAddBalance() {
-    const uName = document.getElementById('targetUsername').value.trim();
-    const amount = parseFloat(document.getElementById('addBalanceAmount').value.trim());
+    const uName = document.getElementById("targetUsername").value.trim();
+    const amount = parseFloat(document.getElementById("addBalanceAmount").value.trim());
 
-    if (!uName) return alert('กรุณากรอกชื่อผู้ใช้ที่ต้องการเติมเงินค่ะ ♡');
-    if (!amount || isNaN(amount) || amount <= 0) return alert('กรุณากรอกจำนวนเงินให้ถูกต้องค่ะ ♡');
+    if (!uName) return alert("กรุณากรอกชื่อผู้ใช้ที่ต้องการเติมเงินค่ะ ♡");
+    if (!amount || isNaN(amount) || amount <= 0) return alert("กรุณากรอกจำนวนเงินให้ถูกต้องค่ะ ♡");
 
     const uRef = db.collection(DB_USERS).doc(uName);
     const snap = await uRef.get();
@@ -478,12 +787,12 @@
 
     await uRef.update({ balance: newBal });
     alert(`เติมเงินให้คุณ "${uName}" เรียบร้อยแล้วค่ะ!\nจำนวน: +฿${amount.toFixed(2)}\nยอดคงเหลือใหม่: ฿${newBal.toFixed(2)} ♡`);
-    document.getElementById('addBalanceAmount').value = '';
+    document.getElementById("addBalanceAmount").value = "";
   }
 
   async function grantAgentRole() {
-    const targetUser = document.getElementById('targetAgentUsername').value.trim();
-    if (!targetUser) return alert('กรุณากรอกชื่อผู้ใช้ที่ต้องการปรับยศค่ะ ♡');
+    const targetUser = document.getElementById("targetAgentUsername").value.trim();
+    if (!targetUser) return alert("กรุณากรอกชื่อผู้ใช้ที่ต้องการปรับยศค่ะ ♡");
 
     const uRef = db.collection(DB_USERS).doc(targetUser);
     const snap = await uRef.get();
@@ -492,27 +801,27 @@
       return alert(`ไม่พบชื่อผู้ใช้ "${targetUser}" ในระบบค่ะ ♡`);
     }
 
-    await uRef.update({ role: 'agent' });
+    await uRef.update({ role: "agent" });
     alert(`ปรับยศคุณ "${targetUser}" เป็นตัวแทนจำหน่ายเรียบร้อยแล้วค่ะ! ♡`);
-    document.getElementById('targetAgentUsername').value = '';
+    document.getElementById("targetAgentUsername").value = "";
   }
 
   function listenAgentsList() {
     db.collection(DB_USERS).where("role", "==", "agent").onSnapshot(snap => {
-      const box = document.getElementById('agentsListContainer');
-      box.innerHTML = '';
+      const box = document.getElementById("agentsListContainer");
+      box.innerHTML = "";
       if (snap.empty) {
-        box.innerHTML = '<p style="font-size:12px; color:var(--text-muted);">ยังไม่มีตัวแทนในระบบ ♡</p>';
+        box.innerHTML = '<p style="font-size:12px; color:#64748b;">ยังไม่มีตัวแทนในระบบ ♡</p>';
         return;
       }
       snap.forEach(doc => {
         const d = doc.data();
-        const div = document.createElement('div');
-        div.className = 'agent-item-card';
+        const div = document.createElement("div");
+        div.className = "agent-item-card";
         div.innerHTML = `
           <div>
-            <strong style="color:var(--agent-gold); font-size:13.5px;">${d.username} ♡</strong>
-            <div style="font-size:11px; color:var(--text-muted);">${d.email} | ยอดเงิน: ฿${(d.balance||0).toFixed(2)}</div>
+            <strong style="color:var(--agent-gold); font-size:13.5px;">${escapeHTML(d.username)} ♡</strong>
+            <div style="font-size:11px; color:#64748b;">${escapeHTML(d.email)} | ยอดเงิน: ฿${(d.balance||0).toFixed(2)}</div>
           </div>
           <button type="button" style="background:#fee2e2; border:none; color:#ef4444; border-radius:10px; padding:4px 8px; font-size:11.5px; cursor:pointer;" onclick="revokeAgentRole('${doc.id}')">ปลดยศ ♡</button>
         `;
@@ -523,23 +832,37 @@
 
   async function revokeAgentRole(username) {
     if (confirm(`ต้องการปลดยศตัวแทนของคุณ "${username}" กลับเป็นลูกค้าธรรมดาใช่ไหมคะ? ♡`)) {
-      await db.collection(DB_USERS).doc(username).update({ role: 'user' });
+      await db.collection(DB_USERS).doc(username).update({ role: "user" });
       alert(`ปลดยศ "${username}" เรียบร้อยแล้วค่ะ ♡`);
     }
   }
 
   async function saveGeneralConfig() {
     const payload = {
-      shopName: document.getElementById('cfgShopName').value.trim(),
-      shopBio: document.getElementById('cfgShopBio').value.trim(),
-      bannerImg: document.getElementById('cfgBanner').value.trim(),
-      profileImg: document.getElementById('cfgProfile').value.trim(),
-      lineOaUrl: document.getElementById('cfgLineOa').value.trim(),
-      musicUrl: document.getElementById('cfgMusic').value.trim(),
+      shopName: document.getElementById("cfgShopName").value.trim(),
+      shopBio: document.getElementById("cfgShopBio").value.trim(),
+      bannerImg: document.getElementById("cfgBanner").value.trim(),
+      profileImg: document.getElementById("cfgProfile").value.trim(),
+      lineOaUrl: document.getElementById("cfgLineOa").value.trim(),
+      musicUrl: document.getElementById("cfgMusic").value.trim(),
+      bankName: document.getElementById("cfgBankName").value.trim() || "ttb",
+      bankAccount: document.getElementById("cfgBankAccount").value.trim() || "9219471142",
+      bankAccountHolder: document.getElementById("cfgBankHolder").value.trim(),
+      bankArtText: document.getElementById("cfgBankArtText").value,
+      slipNote: document.getElementById("cfgSlipNote").value.trim() || "ตัวแทนโฮชิ",
+      noteArtText: document.getElementById("cfgNoteArtText").value,
+      walletPhone: document.getElementById("cfgWalletPhone").value.trim() || "0640923501",
+      tile1Img: document.getElementById("cfgTile1Img").value.trim(),
+      tile2Img: document.getElementById("cfgTile2Img").value.trim(),
+      tile2Link: document.getElementById("cfgTile2Link").value.trim(),
+      tile3Img: document.getElementById("cfgTile3Img").value.trim(),
+      tile3Link: document.getElementById("cfgTile3Link").value.trim(),
+      tile4Img: document.getElementById("cfgTile4Img").value.trim(),
+      tile4Link: document.getElementById("cfgTile4Link").value.trim(),
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     };
     await db.collection(DB_SITE).doc("config").set(payload, { merge: true });
-    alert("บันทึกข้อมูลหน้าร้านเรียบร้อยแล้วค่ะ ♡");
+    alert("บันทึกข้อมูลหน้าร้านและเลขบัญชีเรียบร้อยแล้วค่ะ ♡");
   }
 
   async function saveAllApps() {
@@ -559,13 +882,13 @@
     });
 
     await batch.commit();
-    alert("บันทึกรายการแอพ, สต็อก และราคาส่งทั้งหมดขึ้นระบบเรียบร้อยแล้วค่ะ ♡");
+    alert("บันทึกรายการแอพ & สต็อกทั้งหมดขึ้นระบบ และแจ้งเตือนหน้าร้านเรียบร้อยแล้วค่ะ ♡");
   }
 
   async function updateAdminCredentials() {
-    const nu = document.getElementById('newAdminUser').value.trim();
-    const ne = document.getElementById('newAdminEmail').value.trim();
-    const np = document.getElementById('newAdminPass').value.trim();
+    const nu = document.getElementById("newAdminUser").value.trim();
+    const ne = document.getElementById("newAdminEmail").value.trim();
+    const np = document.getElementById("newAdminPass").value.trim();
     const payload = {};
     if (nu) { payload.username = nu; adminUser = nu; }
     if (ne) { payload.email = ne; adminEmail = ne; }
@@ -573,14 +896,14 @@
 
     await db.collection(DB_SITE).doc("admin").set(payload, { merge: true });
     await ensureAdminUserExists();
-    document.getElementById('newAdminPass').value = '';
+    document.getElementById("newAdminPass").value = "";
     alert("อัปเดตข้อมูลเข้าสู่ระบบแอดมินเรียบร้อยแล้วค่ะ ♡");
   }
 
   function logout() {
-    document.getElementById('dashboardBox').classList.add('hidden');
-    document.getElementById('loginBox').classList.remove('hidden');
-    document.getElementById('loginInputPass').value = '';
+    document.getElementById("dashboardBox").classList.add("hidden");
+    document.getElementById("loginBox").classList.remove("hidden");
+    document.getElementById("loginInputPass").value = "";
   }
 </script>
 </body>
